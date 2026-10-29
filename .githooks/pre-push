@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Guardrail SkyCrew: bloqueia push forçado, arquivo fora da sua frente, migration editada e segredos.
+exec bash "$(git rev-parse --show-toplevel)/.githooks/guardrails.sh" push "$@"

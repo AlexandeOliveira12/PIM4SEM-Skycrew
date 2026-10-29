@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Guardrail SkyCrew: confere segredos e arquivos proibidos antes de cada commit.
+exec bash "$(git rev-parse --show-toplevel)/.githooks/guardrails.sh" commit

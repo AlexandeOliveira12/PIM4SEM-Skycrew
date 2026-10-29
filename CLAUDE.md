@@ -177,41 +177,103 @@ Links: Cronograma das Sprints = https://app.notion.com/p/0a38fdf23d9d8380a448815
 Product Backlog = https://app.notion.com/p/ba5253085ae44776ae813c35c7c45324
 e Histórico de Reuniões = https://app.notion.com/p/3e18fdf23d9d810681f2edbf1ecabe57
 
-## Git: como trabalhar juntos
+## Git e guardrails (regras de segurança)
 
 Regra do Alexandre (29/10/2026). Repositório: `PIM4SEM-Skycrew` no GitHub
-(privado), branch principal `main`.
+(privado), branch `main`. O GitHub gratuito não bloqueia nada num repositório
+privado, então as regras são garantidas pelos **guardrails** abaixo. Tudo
+aqui vale **só para este projeto**: nada de configuração global
+(`git config --global`, `~/.claude/settings.json`).
 
-1. **`main` sempre funciona.** Ninguém trabalha direto nela. Ela só recebe
-   mudanças por Pull Request (PR) no GitHub.
-2. **Uma branch por tarefa**, com a frente no nome: `web/login-mfa`,
-   `mobile/login`, `devops/dockerfile-api`.
-3. **Começo do dia:** `git switch main`, `git pull`, depois voltar para a
-   sua branch e trazer o que mudou: `git merge main`.
-4. **Commits pequenos e frequentes**, com mensagem dizendo o que mudou (ex:
-   "Tela de login do app com MFA"). `git push` da sua branch ao fim de cada
-   parte, para não perder trabalho.
-5. **Terminou uma parte:** abrir o PR para `main`. Se o PR só mexe na sua
-   pasta, pode fazer o merge você mesmo. Se mexe em arquivo compartilhado
-   (item 7), avisar o grupo antes do merge.
-6. **Nunca** `git push --force`, nunca apagar a branch de outra pessoa,
-   nunca editar o histórico da `main`.
-7. **Arquivos de cada um:** cada pessoa mexe nas pastas da sua frente
-   (tabela "Divisão de responsabilidades"). Arquivos compartilhados, com
-   cuidado:
-   - `LOG.md`: cada um adiciona a sua entrada no topo. Se der conflito,
-     manter as duas entradas, a mais nova em cima.
-   - `docs/api-contract.md`: só muda com acordo entre Alexandre e Vinícius,
-     porque muda API, Web e Mobile juntos.
-   - `docs/pendencias.md`, `project-management/`: editar só o seu item.
-   - `database/migrations/`: nunca editar migration já aplicada. Antes de
-     criar uma nova, fazer `git pull` da `main`, pegar o próximo número e
-     avisar o grupo, para dois não criarem a mesma `0004_...`.
-8. **Nunca vai para o Git:** `.env`, `user-secrets`, senha ou chave real,
-   dado pessoal (ver "Dados fictícios"). Conferir com `git status` antes do
-   commit.
-9. **Claude:** commit e push só quando a pessoa pedir; antes de push, sempre
-   `git pull` e conferir segredos.
+### Como trabalhamos
+
+- **Commit direto na `main`**, sem Pull Request. Cada pessoa mexe só nas
+  pastas da sua frente (tabela abaixo). Branch só para algo arriscado (ex:
+  mudar o contrato da API ou criar uma migration).
+- **Commits pequenos e push frequente** (ao fim de cada parte).
+- **Antes de todo push** (o Claude faz e mostra o resultado):
+  1. `git pull --rebase` (traz o que os outros enviaram).
+  2. `bash .githooks/guardrails.sh verificar` (regras ligadas e últimos
+     commits sem nada estranho).
+  3. `git diff --stat origin/main..HEAD` (os seus commits só mexem na sua
+     área).
+  4. `git push`. O hook `pre-push` confere tudo de novo.
+
+| Área | Pastas e arquivos | Quem |
+|---|---|---|
+| `web` | `web/`, `docs/04-*`, `docs/10-*`, `final-document/` | Alexandre |
+| `mobile` | `mobile/`, `devops/`, `docs/05-*`, `docs/08-*` | Vinícius |
+| `banco` | `database/`, `architecture/`, `docs/06-*`, `docs/07-*` | Isaak |
+| `negocio` | `docs/01-*`, `docs/02-*`, `docs/03-*`, `docs/09-*` | Laura |
+| compartilhado (passa com aviso) | `LOG.md`, `README.md`, `LER-IMPORTANTE.md`, `docs/pendencias.md`, `docs/api-contract.md`, `docs/regras-de-negocio.md`, `project-management/`, `final-document/referencias.md` | Todos, com cuidado |
+| protegido (precisa de liberação) | `CLAUDE.md` (raiz), `.githooks/`, `.claude/`, `.gitignore`, `.gitattributes`, `.github/` | Só com acordo do grupo |
+
+Arquivos compartilhados: `LOG.md`, cada um adiciona a sua entrada no topo
+(em conflito, manter as duas); `docs/api-contract.md` só muda com acordo
+entre Alexandre e Vinícius; nos outros, editar só o seu item.
+
+### Os guardrails (o que cada um bloqueia)
+
+1. **Hooks do Git** (`.githooks/`, valem com ou sem Claude):
+   - `pre-commit`: bloqueia `.env`, chave (`.pfx`, `.key`...), senha ou chave
+     escrita no código, e-mail que não é `.example`, CPF que não é
+     `000.000.*`, telefone real, arquivo maior que 5 MB.
+   - `pre-push`: bloqueia push forçado, apagar branch remota, arquivo de
+     outra frente, arquivo protegido, migration já aplicada editada e,
+     de novo, segredos.
+2. **Hooks do Claude Code** (`.claude/settings.json`, vale para o Claude de
+   todos que abrirem este projeto):
+   - Antes de cada comando, `.claude/guarda-comandos.sh` bloqueia: push
+     forçado, `--no-verify`, `commit -n`, `reset --hard`, `clean -f`,
+     `branch -D`, apagar branch remota, mudar `core.hooksPath` ou
+     `skycrew.frente`, usar `SKYCREW_LIBERAR`, `git config --global`,
+     `docker compose down -v`, apagar volumes do Docker e alterar
+     `.githooks/` ou `.claude/` pelo terminal.
+   - Editar arquivo de guardrail pela ferramenta de edição pede
+     confirmação da pessoa.
+   - Ao abrir a sessão, roda `guardrails.sh verificar` sozinho.
+3. **Verificação** (`bash .githooks/guardrails.sh verificar`): confere se os
+   hooks estão ligados, se os arquivos de regra existem e não mudaram, se o
+   `.env` continua fora do Git, se a `main` levou push forçado, e audita os
+   últimos 15 commits (arquivo de regra alterado, migration editada,
+   segredo, commit misturando frentes).
+
+### Primeira vez em cada cópia (a pessoa roda, não o Claude)
+
+```bash
+git config --local core.hooksPath .githooks
+git config --local skycrew.frente web      # ou mobile, banco, negocio
+bash .githooks/guardrails.sh verificar
+```
+
+No Claude Code, rodar com o prefixo `!` (ex: `! git config --local
+core.hooksPath .githooks`). O Claude é bloqueado de rodar esses dois
+comandos de propósito.
+
+### Liberação (exceção combinada)
+
+Quando uma mudança fora da sua área ou num arquivo protegido foi **combinada
+com o grupo**, a **pessoa** roda ela mesma: `! SKYCREW_LIBERAR=1 git push`,
+e registra no `LOG.md` o que liberou e por quê. **Não têm liberação:**
+segredo, dado pessoal, `.env` e push forçado.
+
+### Obrigações do Claude (em toda sessão deste projeto)
+
+1. No começo da sessão, ler o resultado da verificação (aparece sozinho) e
+   **mostrar à pessoa**. Com `[BLOQUEADO]`, não fazer commit nem push até
+   resolver; explicar o problema e o comando para a pessoa corrigir.
+2. Antes de cada push, rodar os 4 passos de "Como trabalhamos" e mostrar o
+   resultado. Depois do push, rodar `verificar` de novo e confirmar que os
+   guardrails continuam intactos.
+3. **Nunca** contornar um bloqueio: sem `--no-verify`, sem push forçado, sem
+   `SKYCREW_LIBERAR`, sem mudar `core.hooksPath`, sem configuração global,
+   sem desativar hooks no `settings.json`. Se um bloqueio parecer errado,
+   explicar à pessoa e deixar que **ela** decida.
+4. Só alterar `.githooks/`, `.claude/` ou esta seção quando a pessoa pedir
+   explicitamente. Mudança nos guardrails vai para o `LOG.md`.
+5. Commit e push só quando a pessoa pedir.
+6. **Nunca vai para o Git:** `.env`, `user-secrets`, senha ou chave real,
+   dado pessoal (ver "Dados fictícios").
 
 ## Log de sessões
 

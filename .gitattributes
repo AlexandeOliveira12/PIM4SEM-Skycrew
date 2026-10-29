@@ -3,3 +3,5 @@
 # Scripts de shell rodam dentro de containers Linux: sempre LF,
 # mesmo quando clonados no Windows (senão o bash falha com "\r").
 *.sh text eol=lf
+# Hooks do Git (guardrails) não têm extensão e também rodam no bash: sempre LF.
+.githooks/* text eol=lf

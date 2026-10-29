@@ -175,7 +175,7 @@ O período depois de 31/10 é para revisão, não para terminar funcionalidade
 Instalar (você mesmo): Docker Desktop, .NET 10 SDK, Flutter e Android
 Studio (emulador).
 
-1. Clonar o repositório e criar a sua branch (seção 10). Criar o seu `.env` (seção 12).
+1. Clonar o repositório e ligar os guardrails (seção 10). Criar o seu `.env` (seção 12).
 2. Em `devops/docker`: copiar `.env.exemplo` para `.env` e trocar as senhas
    (o `.env` nunca vai para o Git).
 3. `docker compose up -d` e, **só na primeira vez**, `./banco-inicializar.sh`.
@@ -198,52 +198,55 @@ Cuidados:
 - Para desligar: `docker compose stop`. **Nunca** `docker compose down -v`
   (o `-v` apaga o banco).
 
-## 10. Git: como trabalhar sem sobrescrever
+## 10. Git e guardrails: como trabalhar sem sobrescrever
 
-Regras completas no `../CLAUDE.md`, seção "Git: como trabalhar juntos". O
-GitHub **não bloqueia** nada neste repositório (é privado em conta
-gratuita), então a regra vale pelo combinado: o Claude de cada um segue.
+Regras completas no `../CLAUDE.md`, seção "Git e guardrails". Resumo:
+**commit direto na `main`**, cada um só nas pastas da sua frente. Sua área
+(`mobile`): `mobile/`, `devops/`, `docs/05-*` e `docs/08-*`. Arquivos
+compartilhados (ex: `LOG.md`, `docs/pendencias.md`) passam com aviso.
+Arquivos de outra frente e arquivos de regra (`CLAUDE.md` da raiz,
+`.githooks/`, `.claude/`) são bloqueados no push.
 
-**Organização das branches:**
+O projeto tem **guardrails** que bloqueiam sozinhos, no Git e no Claude
+Code: push forçado, `.env`, senha ou chave no código, e-mail que não é
+`.example`, CPF que não é de teste, migration já aplicada editada, entre
+outros. Se algo for bloqueado, **não contornar**: ler a mensagem e corrigir.
 
-| Branch | Para quê | Quem |
-|---|---|---|
-| `main` | Versão que funciona. Só recebe por Pull Request (PR). | Todos, via PR |
-| `mobile/<tarefa>` | Uma por tarefa do app, ex: `mobile/projeto-flutter`, `mobile/login`, `mobile/reserva` | Vinícius |
-| `devops/<tarefa>` | Ex: `devops/dockerfile-api`, `devops/script-ci` | Vinícius |
-| `docs/<tarefa>` | Só texto do relatório, ex: `docs/etapa-5-mobile` | Dono do texto |
-| `web/<tarefa>` | Ex: `web/login-mfa` | Alexandre |
-
-**Primeira vez:**
+**Primeira vez (você roda, não o Claude):**
 
 ```bash
 git clone https://github.com/AlexandeOliveira12/PIM4SEM-Skycrew.git SkyCrew
 cd SkyCrew
-git switch -c mobile/projeto-flutter
+git config --local core.hooksPath .githooks     # liga os guardrails do Git
+git config --local skycrew.frente mobile        # diz qual é a sua área
+bash .githooks/guardrails.sh verificar          # tudo deve sair [OK]
 ```
 
-**Todo dia, antes de começar:**
+Dentro do Claude Code, rodar esses comandos com o prefixo `!` (ex:
+`! git config --local skycrew.frente mobile`). O Claude é bloqueado de
+rodá-los de propósito. Na primeira vez que abrir o Claude Code na pasta,
+aceitar a confiança no projeto: é isso que liga os hooks do
+`.claude/settings.json`.
+
+**Todo dia:**
 
 ```bash
-git switch main && git pull           # pega o que os outros juntaram
-git switch mobile/login               # volta para a sua branch
-git merge main                        # traz as novidades para ela
-```
-
-**Durante e no fim de cada parte:**
-
-```bash
-git add mobile/ docs/05-requisitos-mobile.md   # só o que é seu, nunca .env
+git pull --rebase                               # traz o que os outros enviaram
+# ... trabalhar ...
+git add mobile/ docs/05-requisitos-mobile.md    # só o que é seu, nunca .env
 git commit -m "Tela de login do app com MFA"
-git push -u origin mobile/login                # 1ª vez; depois só git push
+git pull --rebase                               # de novo, logo antes do push
+bash .githooks/guardrails.sh verificar
+git push                                        # o pre-push confere tudo
 ```
 
-Depois abrir o PR no GitHub (botão "Compare & pull request") para a `main`.
-PR que só mexe nas suas pastas: pode fazer o merge você mesmo. PR que mexe
-em arquivo compartilhado (`LOG.md`, `docs/api-contract.md`,
-`docs/pendencias.md`, `project-management/`, `database/`): avisar o grupo
-antes do merge. Branches curtas: juntar na `main` a cada 1 ou 2 dias, não
-deixar tudo para o fim.
+Push recusado porque a `main` andou: `git pull --rebase` e `git push` de
+novo. **Nunca** push forçado.
+
+**Exceção combinada** (ex: precisa mudar um arquivo de outra frente e o
+dono concordou): você mesmo roda `! SKYCREW_LIBERAR=1 git push` e registra
+no `LOG.md` o que liberou e por quê. Segredo, `.env`, dado pessoal e push
+forçado não têm liberação.
 
 ## 11. Detalhes que evitam dor de cabeça
 
