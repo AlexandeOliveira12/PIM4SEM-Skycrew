@@ -1,0 +1,42 @@
+# SkyCrew - ambiente local em containers (ADR-0005)
+# Sistema acadêmico (PIM IV - UNIP). Todos os dados são fictícios.
+#
+# Hoje sobem só o banco (db) e a caixa de e-mail falsa (mail).
+# A API e o Web entram aqui quando os Dockerfiles existirem (backlog item 20).
+#
+# Uso (dentro de devops/docker):
+#   1. copiar .env.exemplo para .env e trocar as senhas
+#   2. docker compose up -d
+#   3. ./banco-inicializar.sh   (cria tabelas, procedures, login da API e dados de teste)
+
+name: skycrew
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: skycrew-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: ${SKYCREW_DB_SA_SENHA:?falta SKYCREW_DB_SA_SENHA no .env}
+    ports:
+      - "127.0.0.1:1433:1433"     # só a própria máquina acessa. No SSMS e na API usar "127.0.0.1,1433" (com "localhost" o Windows tenta IPv6 e é recusado)
+    volumes:
+      - skycrew-dados:/var/opt/mssql
+      - ../../database:/database:ro   # scripts do banco, só leitura
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  mail:
+    image: axllent/mailpit:latest
+    container_name: skycrew-mail
+    ports:
+      - "127.0.0.1:1025:1025"     # SMTP: a API manda o código do segundo fator aqui
+      - "127.0.0.1:8025:8025"     # caixa de e-mail no navegador: http://localhost:8025
+
+volumes:
+  skycrew-dados:

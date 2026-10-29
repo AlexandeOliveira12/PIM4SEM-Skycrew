@@ -1,0 +1,23 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Flutter / Dart
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Segredos: só o .env.exemplo entra no repo (SEG-40)
+.env
+!.env.exemplo
+
+# Material da disciplina PANET (de terceiros, só para consulta local)
+PadroesCodigoNET/
+
+# Sistema
+.DS_Store
+Thumbs.db
