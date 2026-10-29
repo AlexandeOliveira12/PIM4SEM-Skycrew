@@ -16,52 +16,47 @@ esses primeiro, mesmo estando no fim da lista.
 
 ## Em aberto
 
-### Próxima sessão (29/10/2026) - Alexandre (2ª pessoa)
+### Próxima sessão (continuação de 29/10/2026) - Alexandre (2ª pessoa)
 
-Combinado no fim de 28/10. Fazer nesta ordem:
+Pausa em 29/10/2026. Ao voltar, ler o `LOG.md` (entradas de 29/10) e esta
+lista. O detalhe de cada item feito está no `LOG.md`.
 
-- [ ] **Antes de começar:** abrir o Docker Desktop e, em `devops/docker`,
-      rodar `docker compose up -d` (banco e Mailpit). O banco já tem os dados
-      de teste; não rodar o `banco-inicializar.sh` de novo.
-- [x] **Levar para o repositório remoto** os arquivos de 28/10 (feito em
-      29/10: primeiro commit, 99 arquivos, branch `main`): novos
-      `devops/docker/docker-compose.yml`, `.env.exemplo` e
-      `banco-inicializar.sh`; alterados `LOG.md`, `docs/pendencias.md`,
-      `web/src/README.md`. **Não** enviar o `devops/docker/.env` (senhas locais).
-      **29/10:** revisão feita (107 arquivos, nenhuma senha, chave ou dado
-      pessoal; o `.env` fica de fora pelo `.gitignore`; `PadroesCodigoNET/`
-      também, por decisão do Alexandre). Falta a URL do repositório remoto: a
-      pasta virou git em 29/10, mas sem commit e sem remoto.
-- [x] **Notion:** item 20 do Product Backlog (Docker local) para "Em andamento"
-      (29/10, também no `backlog.md` e no `kanban.md`).
-- [ ] **Avisar o Vinícius (3ª pessoa)** que o Docker do banco está no repo
-      (como subir: comentário no topo do `docker-compose.yml`) e que faltam
-      as decisões dele: pacote Flutter de cookies (item 1), convenções do
-      `mobile/CLAUDE.md` (item 5) e criar o projeto Flutter com o mock.
-      **29/10:** tudo isso está no `mobile/GUIA-VINICIUS.md` (no GitHub).
-      Falta o Alexandre mandar o link do guia para o Vinícius.
-- [x] **Ligar a API no banco** (feito em 29/10, depois de reiniciar o PC:
-      `/health` ok e login do `admin.teste` chegou até a etapa MFA, com o
-      código no Mailpit) (com o Claude): guardar com `dotnet
-      user-secrets` as chaves `Jwt:Chave`, `Mfa:ChaveHmac` e a conexão com o
-      login `skycrew_app` em `127.0.0.1,1433` (`web/src/README.md`,
-      "Configuração"); `dotnet run` e conferir `GET /health`.
-      **29/10:** as 3 chaves já estão no `user-secrets`. Parado porque o Docker
-      Desktop não abre: o `WSLService` ficou travado em "StopPending" (sobrou
-      do `wsl --shutdown` de 28/10) e o `wsl` não responde. Reiniciar o PC
-      resolve.
-- [x] **Teste de ponta a ponta** (feito em 29/10, manual com `curl`, tudo
-      passou; ver `LOG.md`. Como as datas da carga de teste vencem, foram
-      criados pela API os voos SKY-1007 (PR-SK03, +72 h) e SKY-1008 (+10 h)
-      e o passageiro Bruno Teste Rocha, CPF 000.000.000-05) (item 10 abaixo): login com MFA (código no
-      Mailpit, `http://localhost:8025`), cadastro e confirmação, reservar até
-      lotar o SKY-1003, cancelar pela RN-08, cancelar um voo (RN-09) e
-      dashboard. Erro no banco = nova migration `0004_...`, nunca editar as
-      aplicadas.
-- [ ] **Decidir** se o Claude escreve esses testes como automáticos (item 10,
-      "Proposta em aberto").
-- [ ] **Se sobrar tempo:** começar o `SkyCrew.Web` (Blazor WebAssembly), pelo
-      login com MFA.
+**Feito em 29/10:**
+
+- [x] Repositório remoto ligado (`origin`, privado) e primeiro envio.
+- [x] Docker destravado (reiniciar o PC resolveu o `WSLService`).
+- [x] API ligada no banco e teste de ponta a ponta manual, tudo passou
+      (item 10 abaixo). Criados pela API, fictícios: voos SKY-1007 e
+      SKY-1008 e o passageiro Bruno Teste Rocha (CPF 000.000.000-05).
+- [x] `mobile/GUIA-VINICIUS.md` (guia do Vinícius) e Vinícius convidado no
+      GitHub (aguardando aceite).
+- [x] Git sem Pull Request: commit direto na `main`, com guardrails
+      (`.githooks/` e `.claude/`), testados e enviados. Na cópia do
+      Alexandre os hooks estão ligados e a frente é `web`. Regras:
+      `CLAUDE.md`, seção "Git e guardrails".
+- [x] Notion alinhado (Cronograma: "2.2 - Ambiente local em containers" e
+      "3.2 - Testes integrados ponta a ponta" em "In progress").
+
+**Continuar, nesta ordem:**
+
+- [ ] **Antes de começar:** ver o resultado da verificação dos guardrails
+      (aparece sozinho ao abrir o Claude) e ligar só o que a tarefa usa
+      (Docker Desktop, `docker compose up -d` em `devops/docker`, API com
+      `dotnet run`).
+- [ ] **Mandar para o Vinícius (3ª pessoa)** o link do
+      `mobile/GUIA-VINICIUS.md` e pedir que, depois de clonar, rode os 3
+      comandos da seção 10 do guia (ligar os guardrails e dizer a frente
+      `mobile`).
+- [ ] **Decidir** se o Claude escreve o teste de ponta a ponta como testes
+      automáticos (item 10, "Proposta em aberto").
+- [ ] **Começar o `SkyCrew.Web`** (Blazor WebAssembly) pelo login com MFA.
+      É o maior risco para a meta de 01/11. Antes, o Alexandre roda
+      `dotnet dev-certs https --trust` (sem isso o navegador recusa o
+      certificado da API).
+- [ ] **Opcional:** apagar a branch `docs/guia-vinicius` no GitHub (botão
+      "Delete branch" no PR #1, já juntado).
+- [ ] **Combinar com o grupo** um prazo realista para o mobile dentro do
+      Buffer 1 (até 06/11), porque ele começou do zero em 29/10.
 
 Lembrete: a rodada completa de segurança (`docs/10`) é em 31/10, e a meta
 interna é 01/11.
