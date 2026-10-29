@@ -26,9 +26,10 @@ cada coisa, situação atual, decisões em aberto, ordem das tarefas e datas.
 
 ## Dependências
 
-- O `../docs/api-contract.md` foi fechado e revisado em 12/10/2026. Até a API
-  ficar pronta, desenvolver contra um mock baseado no contrato - não bloquear
-  o desenvolvimento das telas esperando o backend.
+- O `../docs/api-contract.md` foi fechado e revisado em 12/10/2026. A API
+  ficou pronta e foi validada com o banco em 29/10/2026: dá para usar a API
+  real (ver `GUIA-VINICIUS.md`, seção 9) ou um mock baseado no contrato
+  (decisão do Vinícius, `GUIA-VINICIUS.md`, seção 6).
 - No emulador Android, a API local fica em `https://10.0.2.2:5001` (ver
   "Base URL" no contrato).
 

@@ -175,7 +175,7 @@ O período depois de 31/10 é para revisão, não para terminar funcionalidade
 Instalar (você mesmo): Docker Desktop, .NET 10 SDK, Flutter e Android
 Studio (emulador).
 
-1. Clonar o repositório e criar a sua branch (seção 10).
+1. Clonar o repositório e criar a sua branch (seção 10). Criar o seu `.env` (seção 12).
 2. Em `devops/docker`: copiar `.env.exemplo` para `.env` e trocar as senhas
    (o `.env` nunca vai para o Git).
 3. `docker compose up -d` e, **só na primeira vez**, `./banco-inicializar.sh`.
@@ -200,12 +200,101 @@ Cuidados:
 
 ## 10. Git: como trabalhar sem sobrescrever
 
-Regras completas no `../CLAUDE.md`, seção "Git: como trabalhar juntos".
-Resumo: cada um na sua branch (ex: `mobile/login`), `main` só recebe por
-Pull Request no GitHub, nunca `push --force`, e arquivos compartilhados
-(`LOG.md`, `docs/pendencias.md`, contrato da API) com cuidado.
+Regras completas no `../CLAUDE.md`, seção "Git: como trabalhar juntos". O
+GitHub **não bloqueia** nada neste repositório (é privado em conta
+gratuita), então a regra vale pelo combinado: o Claude de cada um segue.
 
-## 11. Com quem falar
+**Organização das branches:**
+
+| Branch | Para quê | Quem |
+|---|---|---|
+| `main` | Versão que funciona. Só recebe por Pull Request (PR). | Todos, via PR |
+| `mobile/<tarefa>` | Uma por tarefa do app, ex: `mobile/projeto-flutter`, `mobile/login`, `mobile/reserva` | Vinícius |
+| `devops/<tarefa>` | Ex: `devops/dockerfile-api`, `devops/script-ci` | Vinícius |
+| `docs/<tarefa>` | Só texto do relatório, ex: `docs/etapa-5-mobile` | Dono do texto |
+| `web/<tarefa>` | Ex: `web/login-mfa` | Alexandre |
+
+**Primeira vez:**
+
+```bash
+git clone https://github.com/AlexandeOliveira12/PIM4SEM-Skycrew.git SkyCrew
+cd SkyCrew
+git switch -c mobile/projeto-flutter
+```
+
+**Todo dia, antes de começar:**
+
+```bash
+git switch main && git pull           # pega o que os outros juntaram
+git switch mobile/login               # volta para a sua branch
+git merge main                        # traz as novidades para ela
+```
+
+**Durante e no fim de cada parte:**
+
+```bash
+git add mobile/ docs/05-requisitos-mobile.md   # só o que é seu, nunca .env
+git commit -m "Tela de login do app com MFA"
+git push -u origin mobile/login                # 1ª vez; depois só git push
+```
+
+Depois abrir o PR no GitHub (botão "Compare & pull request") para a `main`.
+PR que só mexe nas suas pastas: pode fazer o merge você mesmo. PR que mexe
+em arquivo compartilhado (`LOG.md`, `docs/api-contract.md`,
+`docs/pendencias.md`, `project-management/`, `database/`): avisar o grupo
+antes do merge. Branches curtas: juntar na `main` a cada 1 ou 2 dias, não
+deixar tudo para o fim.
+
+## 11. Detalhes que evitam dor de cabeça
+
+Aprendidos no teste de ponta a ponta de 29/10/2026:
+
+- **Código do MFA:** 8 letras maiúsculas e números (ex fictício:
+  `K7XM4QPR`), não 6 dígitos. Teclado do campo: texto, não numérico.
+- **Limite nas rotas `/auth/*`:** 20 pedidos por minuto por IP. Testando
+  login várias vezes seguidas, a API responde 429; esperar 1 minuto.
+- **Cookies:** `mfa_pendente` (entre senha e código), `access_token` (15
+  min) e `refresh_token` (3 dias). Recebeu 401: chamar `POST /auth/refresh`
+  uma vez e repetir o pedido; se o refresh também der 401, voltar ao login.
+- **Erros:** toda resposta de erro é `{ "mensagem": "..." }`, já em
+  português e pronta para mostrar ao usuário.
+- **Respostas "genéricas" de propósito:** cadastro com CPF ou e-mail
+  repetido responde 202 igual a um cadastro novo, e login errado responde
+  401 genérico. É segurança (não revelar quem tem conta), não bug.
+- **Reserva pelo app:** o passageiro não manda `passageiroId`; a API usa o
+  passageiro logado (se mandar outro, é ignorado). Corpo:
+  `{ "vooId": 1, "formaPagamento": "Pix" }`.
+- **Cancelamento (RN-08):** o passageiro só cancela com mais de 24 h para a
+  partida; com menos, a API responde 409 com a mensagem para falar com o
+  atendimento. Mostrar essa mensagem na tela.
+- **Conta "Pendente":** a `carla.teste@skycrew.example` está pendente de
+  propósito (cadastro não confirmado). Ela não loga e não recebe reserva.
+- **Pacote novo no `pubspec.yaml`:** adicionar a referência ABNT em
+  `../final-document/referencias.md` na mesma hora (regra do
+  `../CLAUDE.md`).
+
+## 12. Segredos: o `.env` e as chaves
+
+**Ninguém envia o `.env` para ninguém.** Cada pessoa cria o seu:
+
+1. Copiar `devops/docker/.env.exemplo` para `devops/docker/.env`.
+2. Trocar as duas senhas por senhas suas (8+ caracteres com maiúscula,
+   minúscula, número e símbolo):
+   - `SKYCREW_DB_SA_SENHA`: administrador do banco (SSMS e
+     `banco-inicializar.sh`).
+   - `SKYCREW_DB_APP_SENHA`: login `skycrew_app`, o único que a API usa. A
+     **mesma** senha vai na conexão do `user-secrets` (seção 9, passo 4).
+3. As chaves `Jwt:Chave` e `Mfa:ChaveHmac` também são geradas por você
+   (comando no `../web/src/README.md`). Não precisam ser iguais às do
+   Alexandre: cada máquina tem o seu banco e a sua API.
+
+As senhas só existem na sua máquina, para o seu container. Nunca colocar
+senha ou chave no Git, no Notion, no `LOG.md` ou em mensagem do grupo.
+Quando o `api` entrar no `docker-compose.yml` (item 20), as chaves passam a
+vir do `.env` também: acrescentar as variáveis novas no `.env.exemplo` com
+valor fictício (ex: `SKYCREW_JWT_CHAVE=TrocarEstaChave...`).
+
+## 13. Com quem falar
 
 | Assunto | Pessoa |
 |---|---|
