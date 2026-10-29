@@ -1,0 +1,214 @@
+# Guia de início - Vinícius (3ª pessoa): Mobile + DevOps
+
+> Escrito em 29/10/2026 pelo Alexandre (2ª pessoa), com o Claude.
+> Este guia **não substitui** nenhum arquivo do projeto. Ele é um mapa: diz
+> o contexto, onde está cada coisa, o que já está pronto, o que falta decidir
+> e as datas. O conteúdo de verdade continua nos arquivos citados aqui.
+> Se algo aqui divergir de um desses arquivos, **o arquivo citado vale**.
+
+## 1. Para o Claude do Vinícius: ordem de leitura
+
+Antes de qualquer tarefa, ler nesta ordem:
+
+1. `../CLAUDE.md` - regras do projeto inteiro (dados fictícios, placeholders,
+   Notion, `LOG.md`, Git). **Obrigatório.**
+2. `../LOG.md` - as entradas mais recentes (topo), para saber o que já foi
+   feito e não refazer.
+3. Este guia.
+4. `CLAUDE.md` desta pasta (`mobile/`) e `../devops/CLAUDE.md`.
+5. Para a tarefa do momento, os arquivos indicados na seção 4 (mapa).
+
+Regras de escrita que valem para todo `.md` do projeto: usar hífen (`-`),
+nunca travessão longo; frases curtas e objetivas; placeholder no formato
+`_(o que escrever, ex: exemplo concreto)_`.
+
+## 2. Contexto geral em 1 minuto
+
+- **PIM IV** (ADS, UNIP, 4º semestre): sistema + relatório ABNT para a
+  **SkyCrew**, uma companhia aérea **fictícia**.
+- **Frentes:** Web em Blazor + API REST em .NET (Alexandre), Mobile em
+  Flutter + DevOps (Vinícius), Arquitetura e Banco SQL Server (Isaak),
+  Negócio e gestão ágil (Laura).
+- **Gestão:** Notion (Kanban, Cronograma, Reuniões) para status; o repo
+  manda no conteúdo (`../CLAUDE.md`, seção "Notion e repositório").
+- **Todo dado é fictício e marcado como fictício** (`../CLAUDE.md`, seção
+  "Dados fictícios"). Ex: `ana.teste@skycrew.example`, CPF `000.000.000-01`,
+  voo `SKY-1001`, aeronave `PR-SK01`. A tela de login do app precisa do aviso
+  "Sistema acadêmico (PIM IV - UNIP). Todos os dados são fictícios."
+
+## 3. Mapa da aplicação
+
+```
+ App Flutter (mobile/)                 Site Blazor (web/, a fazer)
+   passageiro: login, cadastro,          funcionários: cadastros, reservas,
+   voos, status, reserva                 dashboard, administração
+          \                                 /
+           \  HTTPS + cookies (JWT)        /
+            v                             v
+        API REST .NET 10  (web/src/SkyCrew.Api)   rotas em /api/v1
+          |                          |
+          v                          v
+   SQL Server 2022              Mailpit (e-mail falso)
+   container skycrew-db         container skycrew-mail
+   (procedures, triggers)       códigos do MFA: http://localhost:8025
+```
+
+- O app **só fala com a API**, nunca com o banco.
+- Login em 2 passos: senha -> código de 8 caracteres por e-mail (MFA). Os
+  tokens vêm em **cookies**, não em header `Authorization: Bearer`. O app
+  precisa de um cliente HTTP que guarde e reenvie cookies.
+- No **emulador Android**, a API do computador é `https://10.0.2.2:5001`. Num
+  celular físico não funciona: a API só escuta em `localhost`.
+
+## 4. Onde procurar cada coisa
+
+| Preciso de... | Arquivo |
+|---|---|
+| Rotas da API, JSON de entrada e saída, erros, cookies | `../docs/api-contract.md` (fechado em 12/10/2026) |
+| Descrição automática de todas as rotas (para mock ou Postman) | `https://localhost:5001/openapi/v1.json` com a API rodando |
+| Regras de negócio (RN-01 a RN-21), ex: cancelamento RN-08 | `../docs/regras-de-negocio.md` |
+| Requisitos e telas do app (texto do relatório, Etapa 5) | `../docs/05-requisitos-mobile.md` |
+| Contexto e convenções da pasta mobile | `CLAUDE.md` (desta pasta) |
+| Autenticação, cookies e MFA (decisões) | `../architecture/decisions/0002-*.md` e `0003-metodo-mfa.md` |
+| Ambiente em containers e nuvem (decisão) | `../architecture/decisions/0005-ambiente-local-e-nuvem.md` |
+| Docker Compose atual (banco + Mailpit) | `../devops/docker/` (`docker-compose.yml`, `.env.exemplo`, `banco-inicializar.sh`) |
+| Texto de DevOps e nuvem do relatório (Etapa 8) | `../docs/08-devops-nuvem.md` |
+| Contexto da pasta DevOps | `../devops/CLAUDE.md` |
+| Como rodar a API (variáveis, `user-secrets`, testes) | `../web/src/README.md` |
+| Contas de teste (e-mails e perfis) | `../database/CLAUDE.md`, seção "Contas de teste" |
+| Senha fictícia de teste e formatos de dados fictícios | `../docs/10-seguranca.md`, seção 1 |
+| Checklist de segurança do mobile e do DevOps | `../docs/10-seguranca.md`, SEG-20 a SEG-25 e SEG-40 a SEG-44 |
+| Decisões em aberto | `../docs/pendencias.md` (itens 1, 5 e 6 são seus) |
+| Itens do backlog, escopo e status | `../project-management/backlog.md` e `kanban.md` (espelho do Notion) |
+| Datas por sub-sprint | `../project-management/cronograma.md` |
+| Referências ABNT (todo pacote novo entra aqui) | `../final-document/referencias.md` |
+| Histórico do que foi feito | `../LOG.md` |
+
+## 5. Situação em 29/10/2026
+
+**Pronto (pode usar):**
+
+- Contrato da API fechado (`../docs/api-contract.md`).
+- API com 43 rotas obrigatórias e 74 testes (`../web/src/SkyCrew.Api`).
+  **Validada com o banco de verdade em 29/10/2026:** login com MFA,
+  cadastro e confirmação, reservas, lotação, cancelamentos (RN-08, RN-09),
+  permissões e dashboard (ver `../LOG.md`).
+- Banco: tabelas, procedures, triggers e dados de teste (`../database/`).
+- Docker Compose com `db` (SQL Server) e `mail` (Mailpit), em
+  `../devops/docker/`.
+
+**Ainda não existe:**
+
+- Nenhuma linha do app Flutter (`mobile/lib/` está vazia).
+- Dockerfiles da API e do Web (o compose ainda não sobe a API).
+- Script de CI em `../devops/ci-cd/` (pasta vazia).
+- Site Blazor (o Alexandre começa em 29/10/2026).
+
+No Notion (Cronograma), todas as suas tarefas a partir da 2.1 estão "Not
+started" e com a data já vencida. Atualizar o status lá conforme for
+avançando.
+
+## 6. Decisões que você precisa tomar
+
+Cada decisão tem onde registrar. Ao decidir, mover o item para "Resolvidas"
+no `../docs/pendencias.md` com data e motivo.
+
+| # | Decisão | Onde registrar | Observação |
+|---|---|---|---|
+| 1 | **Pacote Flutter que guarda e reenvia cookies** (pendência 1) | `CLAUDE.md` desta pasta (Convenções), ADR-0002 e `../docs/pendencias.md` | Os cookies ficam em pasta privada do app (SEG-20), ex: `getApplicationSupportDirectory`. Ex de combinação comum: `dio` + `dio_cookie_manager` + `cookie_jar` (`PersistCookieJar`). A escolha é sua. |
+| 2 | **Convenções do mobile** (pendência 5): gerência de estado, pastas e lint | Seção "Convenções" do `CLAUDE.md` desta pasta | Ex: "Provider", "lib/features/<módulo>/", "flutter_lints". |
+| 3 | **Mock ou API real** para desenvolver | `CLAUDE.md` desta pasta | A API já está pronta e validada. Com Docker e .NET na sua máquina, dá para ir direto na API real. Sem eles, mock a partir do `openapi/v1.json`. |
+| 4 | **Certificado HTTPS no emulador** | `CLAUDE.md` desta pasta | O certificado de desenvolvimento não é confiável no emulador. `badCertificateCallback` só no modo debug, nunca na versão de entrega (SEG-21). |
+| 5 | **Provedor de nuvem da proposta** (pendência 6) | `../docs/08-devops-nuvem.md` e `../devops/CLAUDE.md` | Só proposta no relatório (ADR-0005), com custos fictícios. Ex: "Azure, porque a stack é .NET + SQL Server". |
+| 6 | **Textos em aberto do `docs/05`**: fluxo de navegação, autenticação, sincronização e rotas usadas | `../docs/05-requisitos-mobile.md` | É o texto do relatório (Etapa 5). |
+
+Mudança no contrato da API: **não editar sozinho**. Combinar com o
+Alexandre, porque muda a API e o Web juntos.
+
+## 7. O que fazer, por ordem
+
+Regra do grupo: fazer todos os itens **Obrigatório** antes de qualquer **Se
+der tempo** (`../project-management/backlog.md`).
+
+**Mobile - Obrigatório:**
+
+1. Item 5 - Login (com o MFA e o aviso de dados fictícios na tela).
+2. Item 8 - Cadastro de passageiro validado por segundo fator (nome social
+   opcional, RN-20; nenhum campo de raça, etnia ou religião, RN-21).
+3. Item 7 - Consulta de voo e status.
+4. Item 10 - Reserva pelo app (o passageiro reserva para si).
+5. Item 22 - Sincronização mínima: recarregar ao abrir a tela e ao puxar
+   para baixo.
+
+**DevOps - Obrigatório:**
+
+6. Item 20 - Terminar o ambiente em containers: `Dockerfile.api` (e depois
+   `Dockerfile.web`) e os serviços `api` e `web` no `docker-compose.yml`.
+7. Item 21 - Script em `../devops/ci-cd/` que compila e roda os testes (ex:
+   `dotnet test` da API e `flutter test` do app).
+
+**Relatório:** `../docs/05` (Etapa 5) e `../docs/08` (Etapa 8). O Alexandre
+monta o documento final com esse conteúdo.
+
+**Se der tempo:** itens 11 (check-in e cartão de embarque), 16 (aviso de
+direitos do passageiro), 17 (cultura do destino) e 24 (pipeline completo).
+
+**Segurança:** testar SEG-20 a SEG-25 (mobile) e SEG-40 a SEG-44 (DevOps)
+quando cada parte ficar pronta (`../docs/10-seguranca.md`).
+
+## 8. Datas
+
+| Data | O quê |
+|---|---|
+| 30/10/2026 | Fim da sub-sprint 3.2 (CI/CD e testes ponta a ponta). Marco: o Alexandre monta o documento final. |
+| 31/10/2026 | Rodada completa de segurança (`../docs/10-seguranca.md`). |
+| 01/11/2026 | **Meta interna:** código + relatório completos. |
+| 31/10 a 06/11 | Buffer 1: revisão cruzada de código e relatório. |
+| 07/11 a 14/11 | Buffer 2: plágio, ABNT, ajustes finais, envio. |
+| **14/11/2026** | **Entrega oficial na UNIP.** Sem prorrogação e só pelo sistema da UNIP. |
+
+O período depois de 31/10 é para revisão, não para terminar funcionalidade
+(`../CLAUDE.md`, seção "Prazos").
+
+## 9. Como rodar o ambiente na sua máquina
+
+Instalar (você mesmo): Docker Desktop, .NET 10 SDK, Flutter e Android
+Studio (emulador).
+
+1. Clonar o repositório e criar a sua branch (seção 10).
+2. Em `devops/docker`: copiar `.env.exemplo` para `.env` e trocar as senhas
+   (o `.env` nunca vai para o Git).
+3. `docker compose up -d` e, **só na primeira vez**, `./banco-inicializar.sh`.
+4. Guardar as 3 chaves da API com `dotnet user-secrets`
+   (`../web/src/README.md`, seção "Configuração"). A senha da conexão é a do
+   login `skycrew_app` no seu `.env`.
+5. `dotnet run --project web/src/SkyCrew.Api` e abrir
+   `https://localhost:5001/health` (resposta `{"status":"ok"}`).
+6. No app (emulador): base `https://10.0.2.2:5001/api/v1`.
+7. Entrar com uma conta de teste (`../database/CLAUDE.md`); o código do MFA
+   chega no Mailpit, `http://localhost:8025`.
+
+Cuidados:
+
+- Na conexão use `127.0.0.1,1433`, não `localhost` (o Windows tenta IPv6).
+- As datas dos voos de teste são calculadas no dia em que o
+  `banco-inicializar.sh` roda e vão "vencendo". Para testar regras de
+  horário, criar voos novos pela API com um usuário Operações ou
+  Administrador.
+- Para desligar: `docker compose stop`. **Nunca** `docker compose down -v`
+  (o `-v` apaga o banco).
+
+## 10. Git: como trabalhar sem sobrescrever
+
+Regras completas no `../CLAUDE.md`, seção "Git: como trabalhar juntos".
+Resumo: cada um na sua branch (ex: `mobile/login`), `main` só recebe por
+Pull Request no GitHub, nunca `push --force`, e arquivos compartilhados
+(`LOG.md`, `docs/pendencias.md`, contrato da API) com cuidado.
+
+## 11. Com quem falar
+
+| Assunto | Pessoa |
+|---|---|
+| API, contrato, cookies, MFA, Git, relatório final | Alexandre (2ª pessoa) |
+| Banco, procedures, arquitetura, ADRs | Isaak (4ª pessoa) |
+| Notion, backlog, cronograma, textos de negócio | Laura (1ª pessoa) |

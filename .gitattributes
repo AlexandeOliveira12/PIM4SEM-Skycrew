@@ -1,0 +1,5 @@
+# Quebra de linha: o Git decide sozinho para textos.
+* text=auto
+# Scripts de shell rodam dentro de containers Linux: sempre LF,
+# mesmo quando clonados no Windows (senão o bash falha com "\r").
+*.sh text eol=lf

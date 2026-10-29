@@ -177,6 +177,42 @@ Links: Cronograma das Sprints = https://app.notion.com/p/0a38fdf23d9d8380a448815
 Product Backlog = https://app.notion.com/p/ba5253085ae44776ae813c35c7c45324
 e Histórico de Reuniões = https://app.notion.com/p/3e18fdf23d9d810681f2edbf1ecabe57
 
+## Git: como trabalhar juntos
+
+Regra do Alexandre (29/10/2026). Repositório: `PIM4SEM-Skycrew` no GitHub
+(privado), branch principal `main`.
+
+1. **`main` sempre funciona.** Ninguém trabalha direto nela. Ela só recebe
+   mudanças por Pull Request (PR) no GitHub.
+2. **Uma branch por tarefa**, com a frente no nome: `web/login-mfa`,
+   `mobile/login`, `devops/dockerfile-api`.
+3. **Começo do dia:** `git switch main`, `git pull`, depois voltar para a
+   sua branch e trazer o que mudou: `git merge main`.
+4. **Commits pequenos e frequentes**, com mensagem dizendo o que mudou (ex:
+   "Tela de login do app com MFA"). `git push` da sua branch ao fim de cada
+   parte, para não perder trabalho.
+5. **Terminou uma parte:** abrir o PR para `main`. Se o PR só mexe na sua
+   pasta, pode fazer o merge você mesmo. Se mexe em arquivo compartilhado
+   (item 7), avisar o grupo antes do merge.
+6. **Nunca** `git push --force`, nunca apagar a branch de outra pessoa,
+   nunca editar o histórico da `main`.
+7. **Arquivos de cada um:** cada pessoa mexe nas pastas da sua frente
+   (tabela "Divisão de responsabilidades"). Arquivos compartilhados, com
+   cuidado:
+   - `LOG.md`: cada um adiciona a sua entrada no topo. Se der conflito,
+     manter as duas entradas, a mais nova em cima.
+   - `docs/api-contract.md`: só muda com acordo entre Alexandre e Vinícius,
+     porque muda API, Web e Mobile juntos.
+   - `docs/pendencias.md`, `project-management/`: editar só o seu item.
+   - `database/migrations/`: nunca editar migration já aplicada. Antes de
+     criar uma nova, fazer `git pull` da `main`, pegar o próximo número e
+     avisar o grupo, para dois não criarem a mesma `0004_...`.
+8. **Nunca vai para o Git:** `.env`, `user-secrets`, senha ou chave real,
+   dado pessoal (ver "Dados fictícios"). Conferir com `git status` antes do
+   commit.
+9. **Claude:** commit e push só quando a pessoa pedir; antes de push, sempre
+   `git pull` e conferir segredos.
+
 ## Log de sessões
 
 Antes de começar qualquer tarefa neste projeto, leia `LOG.md` para saber o que já foi feito em sessões anteriores - isso evita retrabalho e decisões contraditórias.

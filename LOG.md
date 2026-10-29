@@ -6,6 +6,15 @@
 > Se algo mudou no repo e ainda não foi para o Notion, `backlog.md` ou `kanban.md`, terminar a entrada com "Pendente no Notion: <o que falta>".
 > **Proibido** escrever dado pessoal de quem participa do projeto (e-mail, telefone, CPF, usuário de rede social etc.). Identificar as pessoas só pelo nome e pelo papel, ex: "Alexandre (2ª pessoa)" (regra de 26/10/2026, `CLAUDE.md`).
 
+## 2026-10-29 - Guia do Vinícius e regras de Git
+A pedido do Alexandre (2ª pessoa), criado `mobile/GUIA-VINICIUS.md`: mapa de onde está cada coisa, situação atual, decisões em aberto do Vinícius (3ª pessoa: pacote de cookies, convenções, mock ou API real, provedor de nuvem), ordem das tarefas, datas e como rodar o ambiente. Ponteiros no `mobile/CLAUDE.md` e no `devops/CLAUDE.md`. Nova seção "Git: como trabalhar juntos" no `CLAUDE.md` (branch por tarefa, `main` só por Pull Request, nunca `push --force`, cuidado com arquivos compartilhados). Pendente no Notion: Cronograma mostra "2.2 - Ambiente local em containers" como "Not started", mas o backlog item 20 está "Em andamento".
+
+## 2026-10-29 - API validada com o banco (teste de ponta a ponta)
+Depois de reiniciar o PC (WSL destravou), Claude ligou o Docker, a API e testou com `curl`, junto com o Alexandre (2ª pessoa). Tudo passou: login com MFA (código no Mailpit), cadastro e confirmação (CPF repetido não revela nada), lotação (RN-05, "Voo lotado"), RN-08 (passageiro não cancela a menos de 24 h; atendente cancela; vaga volta), RN-09 (voo cancelado cancela as reservas e fecha o voo), permissões (passageiro recebe 403), dashboard e `ReservaLog`. As datas da carga de teste vencem com o tempo: foram criados pela API os voos SKY-1007 e SKY-1008 e o passageiro Bruno Teste Rocha (000.000.000-05), todos fictícios. Os itens do backlog continuam "Em andamento", porque ainda faltam as telas Web (Blazor). Pendente no Notion: nada.
+
+## 2026-10-29 - Primeiro envio para o repositório remoto
+Alexandre (2ª pessoa) passou a URL do repositório (privado, estava vazio). Claude ligou o remoto `origin`, refez a checagem de segredos e dados pessoais (nada encontrado, só valores fictícios de teste) e enviou o primeiro commit para a branch `main`: 99 arquivos. `devops/docker/.env` e `PadroesCodigoNET/` ficaram fora pelo `.gitignore`. Pendente no Notion: nada.
+
 ## 2026-10-29 - Revisão para o repositório remoto e Docker travado
 A pedido do Alexandre (2ª pessoa), Claude revisou os 107 arquivos que iriam para o repositório remoto: nenhuma senha, chave ou dado pessoal (a senha real só existe no `devops/docker/.env`, que o `.gitignore` já tira). `PadroesCodigoNET/` (material da disciplina PANET) entrou no `.gitignore` por decisão do Alexandre. O envio não foi feito porque a pasta virou git hoje, sem commit e sem remoto, e falta a URL do repositório. Item 20 em "Em andamento" (Notion, `backlog.md`, `kanban.md`). As chaves da API estão no `user-secrets`, mas o teste de ponta a ponta parou: o Docker Desktop não abre porque o `WSLService` ficou travado em "StopPending". Pendente no Notion: nada.
 

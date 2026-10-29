@@ -5,7 +5,8 @@
 ## Contexto
 
 Ver `../CLAUDE.md` para o contexto geral e `../docs/08-devops-nuvem.md` para o
-resumo voltado ao relatório.
+resumo voltado ao relatório. Guia de início do Vinícius (mobile + DevOps):
+`../mobile/GUIA-VINICIUS.md`.
 
 ## Escopo desta pasta
 

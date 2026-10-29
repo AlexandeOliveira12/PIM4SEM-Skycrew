@@ -8,6 +8,9 @@
 Ver `../CLAUDE.md` para o contexto geral do projeto e `../docs/05-requisitos-mobile.md`
 para os requisitos detalhados desta frente.
 
+**Começando agora?** Ler `GUIA-VINICIUS.md` (nesta pasta): mapa de onde está
+cada coisa, situação atual, decisões em aberto, ordem das tarefas e datas.
+
 ## Escopo desta pasta
 
 - Login

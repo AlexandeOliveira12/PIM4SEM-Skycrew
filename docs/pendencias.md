@@ -23,7 +23,8 @@ Combinado no fim de 28/10. Fazer nesta ordem:
 - [ ] **Antes de começar:** abrir o Docker Desktop e, em `devops/docker`,
       rodar `docker compose up -d` (banco e Mailpit). O banco já tem os dados
       de teste; não rodar o `banco-inicializar.sh` de novo.
-- [ ] **Levar para o repositório remoto** os arquivos de 28/10: novos
+- [x] **Levar para o repositório remoto** os arquivos de 28/10 (feito em
+      29/10: primeiro commit, 99 arquivos, branch `main`): novos
       `devops/docker/docker-compose.yml`, `.env.exemplo` e
       `banco-inicializar.sh`; alterados `LOG.md`, `docs/pendencias.md`,
       `web/src/README.md`. **Não** enviar o `devops/docker/.env` (senhas locais).
@@ -37,7 +38,11 @@ Combinado no fim de 28/10. Fazer nesta ordem:
       (como subir: comentário no topo do `docker-compose.yml`) e que faltam
       as decisões dele: pacote Flutter de cookies (item 1), convenções do
       `mobile/CLAUDE.md` (item 5) e criar o projeto Flutter com o mock.
-- [ ] **Ligar a API no banco** (com o Claude): guardar com `dotnet
+      **29/10:** tudo isso está no `mobile/GUIA-VINICIUS.md` (no GitHub).
+      Falta o Alexandre mandar o link do guia para o Vinícius.
+- [x] **Ligar a API no banco** (feito em 29/10, depois de reiniciar o PC:
+      `/health` ok e login do `admin.teste` chegou até a etapa MFA, com o
+      código no Mailpit) (com o Claude): guardar com `dotnet
       user-secrets` as chaves `Jwt:Chave`, `Mfa:ChaveHmac` e a conexão com o
       login `skycrew_app` em `127.0.0.1,1433` (`web/src/README.md`,
       "Configuração"); `dotnet run` e conferir `GET /health`.
@@ -45,7 +50,10 @@ Combinado no fim de 28/10. Fazer nesta ordem:
       Desktop não abre: o `WSLService` ficou travado em "StopPending" (sobrou
       do `wsl --shutdown` de 28/10) e o `wsl` não responde. Reiniciar o PC
       resolve.
-- [ ] **Teste de ponta a ponta** (item 10 abaixo): login com MFA (código no
+- [x] **Teste de ponta a ponta** (feito em 29/10, manual com `curl`, tudo
+      passou; ver `LOG.md`. Como as datas da carga de teste vencem, foram
+      criados pela API os voos SKY-1007 (PR-SK03, +72 h) e SKY-1008 (+10 h)
+      e o passageiro Bruno Teste Rocha, CPF 000.000.000-05) (item 10 abaixo): login com MFA (código no
       Mailpit, `http://localhost:8025`), cadastro e confirmação, reservar até
       lotar o SKY-1003, cancelar pela RN-08, cancelar um voo (RN-09) e
       dashboard. Erro no banco = nova migration `0004_...`, nunca editar as
