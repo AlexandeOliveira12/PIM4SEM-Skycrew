@@ -23,8 +23,14 @@ não conta. As tarefas planejadas são as células de cada linha do
 
 - **Tempo:** Buffer 1 (até 06/11); faltam 12 dias para o prazo oficial
   (14/11).
-- **Tarefas (Cronograma do Notion, sem os buffers):** 18 de 27 com "Done"
-  (67%). Novas: as 3 tarefas do mobile (2.1, 2.2 e 3.1), feitas pelo
+- **Tarefas (Cronograma do Notion, sem os buffers):** 22 de 27 com "Done"
+  (81%). Fechadas no fim do dia: 2.1 e 2.2 do banco (revisão do Isaak
+  confirmada pelo Alexandre), 3.1 Revisão da arquitetura (feita pelo
+  Alexandre no lugar do Isaak) e 3.2 Testes integrados. Abertas: 3.1 e 3.2
+  da Laura ("In progress", o Alexandre está fazendo), 3.1 Introdução e 3.2
+  Montagem do documento (Alexandre, relatório ainda não começou) e 3.2
+  Revisão técnica no documento final (Isaak, depende do relatório). Antes:
+  18 de 27 (67%). Novas: as 3 tarefas do mobile (2.1, 2.2 e 3.1), feitas pelo
   Vinícius em 02/11, e "2.2 - Documentar a Etapa 6" (aprovada pelo
   Alexandre no fim do dia). Correção: a contagem anterior dizia 26 tarefas, mas o
   Cronograma tem 27 (14 de 27 antes do app).

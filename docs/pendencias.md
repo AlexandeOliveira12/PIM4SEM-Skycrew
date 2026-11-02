@@ -43,8 +43,19 @@ código estão prontos; o risco agora é o relatório.
       fica para a montagem do relatório.
 - [x] ~~`docs/06` e ADR-0002~~ - escritos e aprovados pelo Alexandre em
       02/11 (noite); Cronograma "2.2 - Documentar a Etapa 6" "Done".
-- [ ] **Isaak (4ª pessoa):** confirmar se "2.1 - schema.sql" e "2.2 -
-      Triggers" podem ir para "Done" (scripts rodando e SEG-30 a 34 OK).
+- [x] ~~Isaak: 2.1 e 2.2 do banco~~ - revisão confirmada (Alexandre,
+      02/11); "Done" no Notion.
+- [x] ~~Isaak: 3.1 Revisão da arquitetura e dos ADRs~~ - feita pelo
+      Alexandre com o Claude em 02/11: cada ADR ganhou a seção
+      "Conferência com o código (02/11/2026)".
+- [ ] **Laura (1ª pessoa), feitas pelo Alexandre:** "3.1 - Revisão final
+      dos textos de negócio" (`docs/01`, `02`, `03` e `09`) e "3.2 -
+      Consolidar indicadores e backlog" (texto da Etapa 9 no `docs/09`, que
+      ainda só aponta para `project-management/`). Ambas "In progress".
+- [ ] **Relatório:** atenção ao ADR-0003. Os avisos por e-mail (código
+      errado, conta bloqueada, troca de e-mail) e o código para trocar
+      senha ou e-mail **não foram feitos** (item 23): no relatório, só como
+      evolução futura.
 - [ ] **Push com liberação:** `docs/06` e o ADR-0002 são da área do Isaak.
       Combinar com o grupo; o Alexandre roda a liberação ele mesmo
       (`CLAUDE.md`, seção "Liberação") e registra no `LOG.md`.
