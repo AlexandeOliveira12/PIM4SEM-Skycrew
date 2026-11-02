@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/api/falha_api.dart';
 import '../../../core/widgets/aviso_ficticio.dart';
+import '../../sobre/tela_sobre.dart';
 import '../sessao.dart';
 
 /// Login, passo 1: e-mail e senha (item 5 do backlog).
@@ -75,6 +76,9 @@ class _TelaLoginState extends State<TelaLogin> {
                     TextFormField(
                       controller: _email,
                       keyboardType: TextInputType.emailAddress,
+                      // MASVS-PLATFORM-3: o e-mail não vai para o
+                      // dicionário do teclado.
+                      autocorrect: false,
                       autofillHints: const [AutofillHints.email],
                       textInputAction: TextInputAction.next,
                       decoration: const InputDecoration(
@@ -127,6 +131,13 @@ class _TelaLoginState extends State<TelaLogin> {
                           ? null
                           : () => context.read<Sessao>().abrirCadastro(),
                       child: const Text('Não tem conta? Cadastre-se'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                            builder: (_) => const TelaSobre()),
+                      ),
+                      child: const Text('Sobre e privacidade'),
                     ),
                     const SizedBox(height: 24),
                     const AvisoFicticio(),

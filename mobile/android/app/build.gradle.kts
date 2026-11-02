@@ -1,8 +1,19 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Chave própria do APK de entrega (OWASP M7/M8). O key.properties e o .jks
+// ficam fora do Git; sem eles (ex: no pipeline ou em outra máquina), o
+// release volta a usar a chave de debug para o build não quebrar.
+val chaveProperties = Properties().apply {
+    val arquivo = rootProject.file("key.properties")
+    if (arquivo.exists()) arquivo.inputStream().use { load(it) }
+}
+val temChavePropria = chaveProperties.getProperty("storeFile") != null
 
 android {
     namespace = "example.skycrew.skycrew_mobile"
@@ -29,11 +40,20 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (temChavePropria) {
+            create("release") {
+                storeFile = file(chaveProperties.getProperty("storeFile"))
+                storePassword = chaveProperties.getProperty("storePassword")
+                keyAlias = chaveProperties.getProperty("keyAlias")
+                keyPassword = chaveProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (temChavePropria) "release" else "debug")
         }
     }
 }

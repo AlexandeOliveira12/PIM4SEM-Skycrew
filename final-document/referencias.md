@@ -32,7 +32,7 @@ Todos podem adicionar itens.
 
 **R01 - LGPD**
 - BRASIL. **Lei nº 13.709, de 14 de agosto de 2018**. Lei Geral de Proteção de Dados Pessoais (LGPD). Brasília, DF: Presidência da República, 2018. Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm. Acesso em: 26 out. 2026.
-- Onde usamos: RN-21 (sem dados sensíveis), `docs/03`, `docs/07`, `docs/10`.
+- Onde usamos: RN-21 (sem dados sensíveis), `docs/03`, `docs/07`, `docs/10` e a tela "Sobre e privacidade" do app (art. 18, direitos do titular).
 - [ ] Validado
 
 **R02 - Lei Brasileira de Inclusão**
@@ -354,10 +354,30 @@ entra no app: `docs/05`, seção "Tecnologias usadas no app".
 
 **R81 - OWASP MASVS (segurança de apps móveis)**
 - OWASP FOUNDATION. **OWASP Mobile Application Security Verification Standard (MASVS)**. [S. l.]: OWASP, 2026. Disponível em: https://mas.owasp.org/MASVS/. Acesso em: 2 nov. 2026.
-- Onde usamos: `docs/05`, seção "Segurança do app": SEG-20 e SEG-24 se ligam à categoria MASVS-STORAGE (guardar dados) e SEG-21 à MASVS-NETWORK (comunicação).
+- Onde usamos: `docs/05`, seção "Segurança do app": SEG-20 e SEG-24 se ligam à categoria MASVS-STORAGE (guardar dados) e SEG-21 à MASVS-NETWORK (comunicação); teste completo do app pelos 24 controles e pelo Mobile Top 10 em 02/11/2026.
 - [x] Validado
 
-Também usados pelo app, já listados em outras seções: R03 (ANAC 400/2016, aviso de direitos), R07 (JWT), R08 (cookies), R33 (Docker Compose, a API que o app chama) e R34 (Mailpit, onde chegam os códigos do MFA nos testes).
+**R82 - OWASP Mobile Top 10**
+- OWASP FOUNDATION. **OWASP Mobile Top 10**. [S. l.]: OWASP, 2024. Disponível em: https://owasp.github.io/www-project-mobile-top-10/2023-risks/. Acesso em: 2 nov. 2026.
+- Onde usamos: `docs/05`, seção "Segurança do app" (teste do app pelos riscos M1 a M10).
+- [x] Validado
+
+**R83 - Assinatura do app Android**
+- GOOGLE. **Sign your app**. [S. l.]: Android Developers, 2026. Disponível em: https://developer.android.com/studio/publish/app-signing. Acesso em: 2 nov. 2026.
+- Onde usamos: `mobile/android/app/build.gradle.kts` (chave própria do APK de entrega, lida de um `key.properties` fora do Git; a página diz que o certificado de debug é inseguro por natureza).
+- [x] Validado
+
+**R84 - Ofuscação do código Dart**
+- GOOGLE. **Obfuscate Dart code**. [S. l.]: Google, 2026. Disponível em: https://docs.flutter.dev/deployment/obfuscate. Acesso em: 2 nov. 2026.
+- Onde usamos: build de entrega com `--obfuscate --split-debug-info` (`mobile/README.md`).
+- [x] Validado
+
+**R85 - Bloqueio de captura de tela (`FLAG_SECURE`)**
+- GOOGLE. **WindowManager.LayoutParams**. [S. l.]: Android Developers, 2026. Disponível em: https://developer.android.com/reference/android/view/WindowManager.LayoutParams#FLAG_SECURE. Acesso em: 2 nov. 2026.
+- Onde usamos: `mobile/android/.../MainActivity.kt` (no APK de entrega, a tela não aparece em capturas nem na lista de apps recentes).
+- [x] Validado
+
+Também usados pelo app, já listados em outras seções: R01 (LGPD, tela "Sobre e privacidade"), R03 (ANAC 400/2016, aviso de direitos), R07 (JWT), R08 (cookies), R33 (Docker Compose, a API que o app chama) e R34 (Mailpit, onde chegam os códigos do MFA nos testes).
 
 ## 6. Tecnologias - Infraestrutura e ferramentas
 

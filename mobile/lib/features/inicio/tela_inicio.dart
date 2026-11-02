@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../auth/sessao.dart';
 import '../reservas/telas/tela_minhas_reservas.dart';
+import '../sobre/tela_sobre.dart';
 import '../voos/telas/tela_voos.dart';
 
 /// Tela inicial depois do login: abas Voos (item 7) e Minhas reservas
@@ -35,6 +36,13 @@ class _TelaInicioState extends State<TelaInicio> {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Sobre e privacidade',
+            icon: const Icon(Icons.info_outline),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const TelaSobre()),
+            ),
+          ),
           IconButton(
             tooltip: 'Sair',
             icon: const Icon(Icons.logout),

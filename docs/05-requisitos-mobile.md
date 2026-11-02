@@ -55,10 +55,10 @@ projeto; não acessa o banco. As referências completas estão no
 | Sessão (cookies) | `cookie_jar` 4.0.9 + `dio_cookie_manager` 3.5.0 | Guarda e reenvia os cookies do JWT (`access_token`, `refresh_token`) | R32, R60, R07, R08 |
 | Armazenamento | `path_provider` 2.1.6 | Pasta privada do app onde ficam os cookies | R61 |
 | Qualidade do código | `flutter_lints` 6.0.0 | Verificação automática (`flutter analyze`) | R63 |
-| Testes | `flutter_test` (do Flutter) | 35 testes de unidade e de widget | R77 |
+| Testes | `flutter_test` (do Flutter) | 38 testes de unidade e de widget | R77 |
 | Ambiente | Android Studio, Android SDK 36, emulador (API 37), NDK 28.2 | Compilar e testar o app no computador | R73 a R76 |
 | Entrega | `flutter build apk --release` | Gerar o app para instalar | R78 |
-| Segurança | `badCertificateCallback` só em debug; `allowBackup="false"` | Certificado local só no desenvolvimento; cookies fora do backup | R79, R80, R81 |
+| Segurança | `badCertificateCallback` só em debug; `allowBackup="false"`; `FLAG_SECURE` e chave própria no APK de entrega; ofuscação | Certificado local só no desenvolvimento; cookies fora do backup; sem captura de tela; APK assinado e com nomes escondidos | R79 a R85 |
 | Regra do negócio | Resolução ANAC nº 400/2016 | Texto do aviso de direitos do passageiro | R03 |
 
 Organização do código (convenções do `mobile/CLAUDE.md`):
@@ -76,7 +76,8 @@ mobile/lib/
     voos/                   busca, detalhe, status, aviso de direitos e cultura
     reservas/               reservar, minhas reservas e cancelar
     inicio/                 tela inicial com as abas
-mobile/test/                testes automáticos (35)
+    sobre/                  tela "Sobre e privacidade" (LGPD)
+mobile/test/                testes automáticos (38)
 ```
 
 ## Fluxo de navegação
@@ -234,3 +235,23 @@ MASVS-STORAGE e MASVS-NETWORK do padrão OWASP MASVS (OWASP FOUNDATION,
 | SEG-23 | No emulador: Sair, fechar e abrir o app -> volta para o login; pasta de cookies vazia | OK |
 | SEG-24 | Busca por `print(`, `debugPrint(` e `log(` em `lib/` | OK (nenhum) |
 | SEG-25 | `flutter pub outdated`: `dio`, `dio_cookie_manager`, `cookie_jar`, `path_provider` e `provider` na última versão; só `cupertino_icons` (ícones) tem versão nova | OK |
+
+### Teste pelo OWASP e correções (02/11/2026)
+
+O app foi testado pelos 10 riscos do OWASP Mobile Top 10 (OWASP FOUNDATION,
+2024, R82) e pelos 24 controles do MASVS (R81), só com testes: APK de
+entrega e de desenvolvimento no emulador, contra a API local e com dados
+fictícios. Nenhuma vulnerabilidade grave. No perfil básico (MAS-L1), as 4
+lacunas de esforço baixo foram corrigidas no mesmo dia:
+
+| Lacuna | Correção | Como foi conferido |
+|---|---|---|
+| APK de entrega assinado com a chave de debug (M7, M8) | Chave própria (RSA 2048), guardada fora do repositório; o `build.gradle.kts` lê um `key.properties` que o Git ignora e volta à chave de debug quando ele não existe (GOOGLE, 2026, R83) | `apksigner`: certificado "SkyCrew App (ficticio)" |
+| Código sem ofuscação (M7) | Build de entrega com `--obfuscate --split-debug-info` (R84) | Nomes de classes do app sumiram do binário |
+| Tela podia ser capturada (STORAGE-2, PLATFORM-3) | `FLAG_SECURE` no APK de entrega (R85); no de desenvolvimento a captura continua liberada para os prints do relatório | Captura do APK de entrega sai preta; o sistema marca a janela como `SECURE` |
+| Sem aviso de privacidade (PRIVACY-3, M6) e e-mail do login com correção automática (PLATFORM-3) | Tela "Sobre e privacidade" (login e tela inicial) com os dados usados, os não coletados, onde ficam e os direitos da LGPD (BRASIL, 2018, R01); `autocorrect: false` no e-mail | 3 testes automáticos novos (38 no total) e emulador |
+
+Ficam como evolução futura: fixação de certificado (NETWORK-2, faz sentido
+com a API na nuvem), cookies cifrados com o Android Keystore (STORAGE-1 no
+nível L2), tela "Meus dados" para editar ou excluir a conta (PRIVACY-4) e as
+proteções de resistência a engenharia reversa (perfil MAS-R).
