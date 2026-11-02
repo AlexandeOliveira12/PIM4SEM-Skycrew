@@ -23,15 +23,20 @@ marcadas com **(se der tempo)** só são feitas depois de todas as outras.
 - Dados das viagens
 - Consulta/reserva
 - Check-in digital (escopo incluído em 12/10/2026, vindo do `docs/01`)
-  **(se der tempo, backlog item 11, corte de 26/10/2026)**
+  **(se der tempo, backlog item 11, corte de 26/10/2026)**. **Não feito
+  (02/11/2026):** a API ainda não tem `POST /reservas/{id}/checkin` nem
+  `GET /reservas/{id}/cartao-embarque` (área Web, Alexandre); fica como
+  evolução futura.
 - Cartão de embarque digital (gerado depois do check-in) **(se der tempo,
-  item 11)**
+  item 11)**. Não feito, pelo mesmo motivo.
 - Aviso de direitos do passageiro quando o voo fica Atrasado ou Cancelado
   (incluído em 12/10/2026, vindo do `docs/03`) **(se der tempo, item 16,
-  corte de 26/10/2026)**
+  corte de 26/10/2026)**. **Feito em 02/11/2026** (ver "Aviso de direitos e
+  cultura do destino").
 - Cultura do destino: texto curto sobre a cultura da cidade de destino,
   mostrado nos detalhes do voo (incluído em 12/10/2026, vindo do `docs/03`)
-  **(se der tempo, backlog item 17)**
+  **(se der tempo, backlog item 17)**. **Parte do app feita em 02/11/2026**;
+  a tela do Web para escrever os textos ainda não existe.
 
 ## Fluxo de navegação
 
@@ -151,6 +156,26 @@ Situação em 02/11/2026:
   formaPagamento }`, sem `passageiroId`: a API usa o do token).
 - `GET /reservas/minhas` - lista de Minhas reservas, com páginas.
 - `POST /reservas/{id}/cancelar` - cancelar a reserva (RN-08).
+
+## Aviso de direitos e cultura do destino (itens 16 e 17)
+
+**Aviso de direitos (item 16, RN-18), feito em 02/11/2026.** No detalhe do
+voo, quando o status é `Atrasado` ou `Cancelado`, o app mostra um quadro com
+os direitos do passageiro da Resolução ANAC nº 400/2016 (AGÊNCIA NACIONAL DE
+AVIAÇÃO CIVIL, 2016, R03). Com atraso: comunicação a partir de 1 hora,
+alimentação a partir de 2 horas, hospedagem e traslado a partir de 4 horas e,
+acima de 4 horas, a escolha entre reacomodação, reembolso ou outro transporte.
+Com cancelamento: a escolha entre reacomodação, reembolso ou outro transporte
+e a mesma assistência enquanto espera. O texto é fixo no app; o que muda é
+quando aparece. Testado no emulador com o SKY-1005 (`Cancelado`, dados
+fictícios) e em testes automáticos para `Atrasado`.
+
+**Cultura do destino (item 17, RN-19), parte do app feita em 02/11/2026.** O
+detalhe do voo mostra a seção "Cultura de <cidade>" quando a API manda o
+campo `culturaDestino` (`GET /voos/{id}`); sem texto, a seção não aparece. Os
+textos ainda não existem: quem escreve é o Administrativo pelo Web, e as rotas
+`POST`/`PUT /destinos` são "se der tempo" na API. Até lá, o app fica pronto
+para mostrar o texto assim que ele for cadastrado.
 
 ## Segurança do app (SEG-20 a SEG-25)
 

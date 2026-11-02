@@ -7,6 +7,7 @@ import '../../reservas/reserva.dart';
 import '../../reservas/reservas_servico.dart';
 import '../voo.dart';
 import '../voos_servico.dart';
+import 'aviso_direitos.dart';
 import 'status_voo.dart';
 
 /// Detalhe e status do voo (item 7): horários, aeronave, preço e lugares.
@@ -96,6 +97,10 @@ class _TelaVooDetalheState extends State<TelaVooDetalhe> {
         ],
       ),
       const SizedBox(height: 16),
+      if (AvisoDireitos.aparece(voo.status)) ...[
+        AvisoDireitos(status: voo.status),
+        const SizedBox(height: 16),
+      ],
       Card.outlined(
         child: Column(
           children: [
@@ -114,6 +119,30 @@ class _TelaVooDetalheState extends State<TelaVooDetalhe> {
       const SizedBox(height: 8),
       Text('Horários de Brasília. Puxe para baixo para atualizar o status.',
           style: tema.textTheme.bodySmall),
+      if (voo.culturaDestino != null &&
+          voo.culturaDestino!.trim().isNotEmpty) ...[
+        const SizedBox(height: 16),
+        Card.outlined(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.museum_outlined),
+                    const SizedBox(width: 8),
+                    Text('Cultura de ${voo.destino}',
+                        style: tema.textTheme.titleMedium),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(voo.culturaDestino!),
+              ],
+            ),
+          ),
+        ),
+      ],
       const SizedBox(height: 24),
       if (voo.aceitaReserva(DateTime.now()))
         FilledButton.icon(

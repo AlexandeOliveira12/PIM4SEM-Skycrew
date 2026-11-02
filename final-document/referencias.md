@@ -43,7 +43,7 @@ Todos podem adicionar itens.
 **R03 - Resolução ANAC 400/2016**
 - AGÊNCIA NACIONAL DE AVIAÇÃO CIVIL (Brasil). **Resolução nº 400, de 13 de dezembro de 2016**. Dispõe sobre as Condições Gerais de Transporte Aéreo. Brasília, DF: ANAC, 2016. Disponível em: https://www.anac.gov.br/assuntos/legislacao/legislacao-1/resolucoes/resolucoes-2016/resolucao-no-400-13-12-2016. Acesso em: 26 out. 2026.
 - Link alternativo (Diário Oficial da União): https://www.in.gov.br/materia/-/asset_publisher/Kujrw0TZC2Mb/content/id/24777675
-- Onde usamos: RN-18 (aviso de direitos), `docs/03`, `docs/regras-de-negocio.md`.
+- Onde usamos: RN-18 (aviso de direitos), `docs/03`, `docs/regras-de-negocio.md`, `docs/05` e o app (`mobile/lib/features/voos/telas/aviso_direitos.dart`).
 - [ ] Validado
 
 ## 2. Normas técnicas e padrões

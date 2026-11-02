@@ -76,6 +76,7 @@ class VooDetalhe {
     required this.chegada,
     required this.status,
     required this.lugaresDisponiveis,
+    this.culturaDestino,
   });
 
   final int id;
@@ -83,6 +84,10 @@ class VooDetalhe {
   final String origem;
   final String destino;
   final double precoBase;
+
+  /// Texto curto sobre a cultura da cidade de destino (item 17, RN-19).
+  /// Escrito pelo Administrativo no Web; nulo enquanto ninguém escreveu.
+  final String? culturaDestino;
   final String prefixoAeronave;
   final String modeloAeronave;
   final DateTime partida;
@@ -112,6 +117,7 @@ class VooDetalhe {
       chegada: DateTime.parse(json['chegada'] as String),
       status: json['status'] as String,
       lugaresDisponiveis: json['lugaresDisponiveis'] as int,
+      culturaDestino: json['culturaDestino'] as String?,
     );
   }
 }
