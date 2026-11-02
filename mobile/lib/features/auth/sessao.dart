@@ -3,7 +3,14 @@ import 'package:flutter/foundation.dart';
 import '../../core/api/falha_api.dart';
 import 'auth_servico.dart';
 
-enum EstadoSessao { verificando, deslogado, aguardandoCodigo, logado }
+enum EstadoSessao {
+  verificando,
+  deslogado,
+  aguardandoCodigo,
+  cadastrando,
+  confirmandoCadastro,
+  logado,
+}
 
 /// Estado do login do app, compartilhado pelo `provider`.
 class Sessao extends ChangeNotifier {
@@ -16,6 +23,12 @@ class Sessao extends ChangeNotifier {
 
   /// Aviso para mostrar na tela de login (ex: sessão expirada).
   String? aviso;
+
+  /// E-mail do cadastro que espera o código de confirmação.
+  String? emailCadastro;
+
+  /// Mensagem da API depois do cadastro (sempre a mesma, RN-13).
+  String? mensagemCadastro;
 
   static const avisoSomentePassageiro =
       'Este app é para passageiros. Funcionários usam o sistema Web.';
@@ -42,9 +55,12 @@ class Sessao extends ChangeNotifier {
     _mudar(EstadoSessao.aguardandoCodigo);
   }
 
-  /// Passo 2. Conta de funcionário é desconectada: o acesso dela é pelo Web.
+  /// Passo 2 do login ou confirmação do cadastro, conforme o estado.
+  /// Conta de funcionário é desconectada: o acesso dela é pelo Web.
   Future<void> confirmarCodigo(String codigo) async {
-    final logado = await _auth.confirmarCodigo(codigo);
+    final logado = estado == EstadoSessao.confirmandoCadastro
+        ? await _auth.confirmarCadastro(emailCadastro!, codigo)
+        : await _auth.confirmarCodigo(codigo);
     if (!logado.ehPassageiro) {
       await _auth.sair();
       aviso = avisoSomentePassageiro;
@@ -52,12 +68,44 @@ class Sessao extends ChangeNotifier {
       return;
     }
     usuario = logado;
+    emailCadastro = null;
+    mensagemCadastro = null;
     _mudar(EstadoSessao.logado);
   }
 
-  Future<void> reenviarCodigo() => _auth.reenviarCodigo();
+  Future<void> reenviarCodigo() => _auth.reenviarCodigo(
+        email: estado == EstadoSessao.confirmandoCadastro ? emailCadastro : null,
+      );
 
-  void voltarParaLogin() => _mudar(EstadoSessao.deslogado);
+  void abrirCadastro() {
+    aviso = null;
+    _mudar(EstadoSessao.cadastrando);
+  }
+
+  /// Cadastro (item 8). Lança [FalhaApi] com a mensagem da API (ex: 400).
+  Future<void> cadastrar({
+    required String nome,
+    String? nomeSocial,
+    required String cpf,
+    required String email,
+    required String senha,
+  }) async {
+    mensagemCadastro = await _auth.cadastrar(
+      nome: nome,
+      nomeSocial: nomeSocial,
+      cpf: cpf,
+      email: email,
+      senha: senha,
+    );
+    emailCadastro = email;
+    _mudar(EstadoSessao.confirmandoCadastro);
+  }
+
+  void voltarParaLogin() {
+    emailCadastro = null;
+    mensagemCadastro = null;
+    _mudar(EstadoSessao.deslogado);
+  }
 
   Future<void> sair() async {
     await _auth.sair();

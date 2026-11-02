@@ -61,10 +61,12 @@ class _TelaCodigoState extends State<TelaCodigo> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final sessao = context.read<Sessao>();
+    final cadastro = sessao.estado == EstadoSessao.confirmandoCadastro;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Código de acesso'),
+        title: Text(cadastro ? 'Confirmar cadastro' : 'Código de acesso'),
         leading: IconButton(
           tooltip: 'Voltar',
           icon: const Icon(Icons.arrow_back),
@@ -79,11 +81,20 @@ class _TelaCodigoState extends State<TelaCodigo> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'Enviamos um código de 8 caracteres para o seu e-mail. '
-                'Ele vale por 10 minutos.',
-                style: tema.textTheme.bodyLarge,
-              ),
+              if (cadastro && sessao.mensagemCadastro != null) ...[
+                Text(sessao.mensagemCadastro!, style: tema.textTheme.bodyLarge),
+                const SizedBox(height: 8),
+                Text('E-mail: ${sessao.emailCadastro}',
+                    style: tema.textTheme.bodyMedium),
+                const SizedBox(height: 8),
+                Text('Digite o código de 8 caracteres para ativar a conta. '
+                    'Ele vale por 10 minutos.'),
+              ] else
+                Text(
+                  'Enviamos um código de 8 caracteres para o seu e-mail. '
+                  'Ele vale por 10 minutos.',
+                  style: tema.textTheme.bodyLarge,
+                ),
               const SizedBox(height: 24),
               if (_erro != null)
                 Padding(

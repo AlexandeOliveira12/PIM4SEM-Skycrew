@@ -35,8 +35,17 @@ marcadas com **(se der tempo)** só são feitas depois de todas as outras.
 
 ## Fluxo de navegação
 
-_(mostrar o caminho do usuário entre as telas do app, um passo por linha ou em
-um diagrama, ex: "Login -> Consulta de voo -> Status do voo")_
+Situação em 02/11/2026 (itens 5, 7 e 8):
+
+- Abrir o app -> sessão guardada? Sim: Início (aba Voos). Não: Login.
+- Login -> Código de acesso (8 caracteres) -> Início.
+- Login -> Criar conta -> Confirmar cadastro (código) -> Início.
+- Início, aba Voos: busca (origem, destino, data) -> Detalhe e status do voo.
+- Início, aba Minhas reservas -> _(completar com o item 10, ex: "Minhas
+  reservas -> Detalhe da reserva -> Cancelar (RN-08)" e "Detalhe do voo ->
+  Reservar -> Minhas reservas")_
+- Sair (qualquer tela do Início) -> Login.
+- No cadastro e no código, o "voltar" do Android volta para o Login.
 
 ## Autenticação
 
@@ -68,10 +77,19 @@ volta para o login com o aviso de sessão expirada. O botão Sair chama
 debug e só para `10.0.2.2` e `localhost`; a versão de entrega não tem essa
 exceção (SEG-21).
 
-**Cadastro de passageiro (item 8).** _(escrever quando a tela ficar pronta:
-os campos, o código de confirmação e as respostas genéricas da API, ex:
-"nome, nome social opcional (RN-20), CPF, e-mail e senha; depois o código
-de 8 caracteres em `POST /auth/cadastro/confirmar`")_
+**Cadastro de passageiro (item 8, feito em 02/11/2026).** A tela de login
+leva para "Criar conta". Os campos são: nome completo (como no documento),
+nome social (opcional, RN-20), CPF com máscara `000.000.000-00` (a API
+confere só o formato e a repetição, RN-13), e-mail, senha de 14 a 64
+caracteres (ADR-0002) e a repetição da senha. Não existe campo de raça,
+etnia ou religião (RN-21). O app envia `POST /auth/cadastro`, que sempre
+responde a mesma mensagem, exista ou não o e-mail ou o CPF, para não revelar
+quem já tem conta. A conta fica `Pendente` até o segundo fator: o passageiro
+digita o código de 8 caracteres recebido por e-mail
+(`POST /auth/cadastro/confirmar`) e já entra logado, com o nome social na
+tela quando houver. O código pode ser reenviado
+(`POST /auth/codigo/reenviar` com o e-mail). O botão "voltar" do Android, no
+cadastro e no código, volta para o login.
 
 ## Sincronização de dados
 
@@ -79,11 +97,31 @@ de 8 caracteres em `POST /auth/cadastro/confirmar`")_
 os dados de novo ao abrir cada tela e quando o usuário puxa a tela para baixo
 (pull-to-refresh), principalmente no status do voo.
 
+**Feito em 02/11/2026 (voos):** a lista de voos e o detalhe do voo buscam os
+dados ao abrir e ao puxar para baixo. Testado no emulador: com a tela do
+SKY-1003 aberta, o status foi mudado pela API (perfil Operações, dados
+fictícios) de `Atrasado` para `Embarque`, e o app mostrou o novo status
+depois de puxar a tela para baixo. As datas chegam em UTC e o app mostra o
+horário de Brasília.
+
 _(escrever as melhorias, se der tempo, ex: "atualiza o status do voo a cada 30
 segundos" ou "guarda a última consulta para ver sem internet")_
 
 ## Integração com APIs
 
-_(listar as rotas da API que o app usa e para que cada uma serve, uma por linha,
-ex: "GET /api/v1/voos/{id}/status - mostra o status na tela de status do voo".
-Ver docs/api-contract.md)_
+Todas com o prefixo `/api/v1` (no emulador, `https://10.0.2.2:5001/api/v1`).
+Situação em 02/11/2026:
+
+- `POST /auth/login` - 1º passo do login (e-mail e senha).
+- `POST /auth/mfa` - 2º passo do login (código de 8 caracteres).
+- `POST /auth/codigo/reenviar` - reenviar o código (login ou cadastro).
+- `POST /auth/refresh` - renovar a sessão ao receber 401.
+- `POST /auth/logout` - Sair.
+- `POST /auth/cadastro` - criar a conta de passageiro (fica `Pendente`).
+- `POST /auth/cadastro/confirmar` - ativar a conta com o código.
+- `GET /passageiros/me` - voltar a sessão ao abrir o app (nome e nome social).
+- `GET /voos` - lista de voos com filtros (origem, destino, data) e páginas.
+- `GET /voos/{id}` - detalhe e status do voo (rota, aeronave, horários,
+  preço, lugares livres).
+- _(completar com as rotas da reserva, item 10, ex: "POST /reservas - o
+  passageiro reserva para si" e "GET /reservas/minhas - minhas reservas")_

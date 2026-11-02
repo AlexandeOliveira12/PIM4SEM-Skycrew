@@ -121,6 +121,13 @@ class _TelaLoginState extends State<TelaLogin> {
                             )
                           : const Text('Entrar'),
                     ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: _enviando
+                          ? null
+                          : () => context.read<Sessao>().abrirCadastro(),
+                      child: const Text('Não tem conta? Cadastre-se'),
+                    ),
                     const SizedBox(height: 24),
                     const AvisoFicticio(),
                   ],

@@ -13,6 +13,7 @@ import 'package:skycrew_mobile/core/api/falha_api.dart';
 import 'package:skycrew_mobile/core/config.dart';
 import 'package:skycrew_mobile/features/auth/auth_servico.dart';
 import 'package:skycrew_mobile/features/auth/sessao.dart';
+import 'package:skycrew_mobile/features/auth/telas/tela_cadastro.dart';
 import 'package:skycrew_mobile/features/auth/telas/tela_login.dart';
 import 'package:skycrew_mobile/main.dart';
 
@@ -175,6 +176,56 @@ void main() {
       expect(falsa.chamadas, contains('auth/logout'));
     });
 
+    test('cadastro e confirmação entram logado (item 8)', () async {
+      const mensagem = 'Se os dados estiverem corretos, enviamos um código.';
+      final falsa = ApiFalsa({
+        'auth/cadastro': [(202, {'mensagem': mensagem}, [])],
+        'auth/cadastro/confirmar': [
+          (200, {'id': 11, 'nome': 'Gil Teste', 'perfil': 'Passageiro'}, []),
+        ],
+      });
+      final sessao = Sessao(AuthServico(clienteCom(falsa)));
+
+      sessao.abrirCadastro();
+      await sessao.cadastrar(
+        nome: 'Gilberto Teste Ramos',
+        nomeSocial: 'Gil Teste',
+        cpf: '00000000010',
+        email: 'gil.teste@skycrew.example',
+        senha: 'senha-ficticia-longa',
+      );
+      expect(sessao.estado, EstadoSessao.confirmandoCadastro);
+      expect(sessao.mensagemCadastro, mensagem);
+
+      await sessao.confirmarCodigo('K7XM4QPR');
+      expect(sessao.estado, EstadoSessao.logado);
+      expect(sessao.usuario!.nome, 'Gil Teste');
+      expect(falsa.chamadas, ['auth/cadastro', 'auth/cadastro/confirmar']);
+    });
+
+    test('nome social vazio não vai para a API', () async {
+      final falsa = ApiFalsa({
+        'auth/cadastro': [(202, {'mensagem': 'ok'}, [])],
+      });
+      Object? corpo;
+      final api = clienteCom(falsa);
+      api.dio.interceptors.insert(
+        0,
+        InterceptorsWrapper(onRequest: (o, h) {
+          corpo = o.data;
+          h.next(o);
+        }),
+      );
+      await AuthServico(api).cadastrar(
+        nome: 'Gilberto Teste Ramos',
+        nomeSocial: '',
+        cpf: '00000000010',
+        email: 'gil.teste@skycrew.example',
+        senha: 'senha-ficticia-longa',
+      );
+      expect((corpo as Map).containsKey('nomeSocial'), isFalse);
+    });
+
     test('sem cookie guardado abre no login', () async {
       final sessao = Sessao(AuthServico(clienteCom(ApiFalsa({}))));
       await sessao.iniciar();
@@ -206,6 +257,33 @@ void main() {
 
       expect(find.text('Informe o e-mail.'), findsOneWidget);
       expect(find.text('Informe a senha.'), findsOneWidget);
+    });
+
+    test('máscara do CPF', () {
+      expect(FormatoCpf.formatar('00000000010'), '000.000.000-10');
+      expect(FormatoCpf.formatar('0000'), '000.0');
+      expect(FormatoCpf.formatar('000000000101234'), '000.000.000-10');
+      expect(FormatoCpf.numeros('000.000.000-10'), '00000000010');
+    });
+
+    testWidgets('cadastro valida campos e não tem raça/religião (RN-21)',
+        (tester) async {
+      final sessao = Sessao(AuthServico(clienteCom(ApiFalsa({}))));
+      await tester.pumpWidget(comSessao(sessao, const TelaCadastro()));
+
+      expect(find.text('Nome social (opcional)'), findsOneWidget);
+      expect(find.textContaining(RegExp('raça|etnia|religião', caseSensitive: false)),
+          findsNothing);
+
+      await tester.enterText(find.byType(TextFormField).at(4), 'curta');
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Criar conta'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Criar conta'));
+      await tester.pump();
+
+      expect(find.text('Informe o nome.'), findsOneWidget);
+      expect(find.text('O CPF tem 11 números.'), findsOneWidget);
+      expect(find.text('A senha precisa ter de 14 a 64 caracteres.'),
+          findsOneWidget);
     });
 
     testWidgets('erro da API aparece na tela', (tester) async {

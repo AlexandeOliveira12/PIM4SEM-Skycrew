@@ -1,0 +1,135 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../core/api/falha_api.dart';
+import '../../../core/formatos.dart';
+import '../voo.dart';
+import '../voos_servico.dart';
+import 'status_voo.dart';
+
+/// Detalhe e status do voo (item 7): horários, aeronave, preço e lugares.
+/// Busca de novo ao abrir e ao puxar para baixo (item 22).
+class TelaVooDetalhe extends StatefulWidget {
+  const TelaVooDetalhe({super.key, required this.vooId});
+
+  final int vooId;
+
+  @override
+  State<TelaVooDetalhe> createState() => _TelaVooDetalheState();
+}
+
+class _TelaVooDetalheState extends State<TelaVooDetalhe> {
+  VooDetalhe? _voo;
+  String? _erro;
+
+  @override
+  void initState() {
+    super.initState();
+    _carregar();
+  }
+
+  Future<void> _carregar() async {
+    try {
+      final voo = await context.read<VoosServico>().detalhe(widget.vooId);
+      if (mounted) {
+        setState(() {
+          _voo = voo;
+          _erro = null;
+        });
+      }
+    } on FalhaApi catch (e) {
+      if (mounted) setState(() => _erro = e.mensagem);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final voo = _voo;
+    return Scaffold(
+      appBar: AppBar(title: Text(voo?.numero ?? 'Voo')),
+      body: RefreshIndicator(
+        onRefresh: _carregar,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (_erro != null)
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  children: [
+                    Text(_erro!,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            color: Theme.of(context).colorScheme.error)),
+                    TextButton(
+                        onPressed: _carregar,
+                        child: const Text('Tentar de novo')),
+                  ],
+                ),
+              )
+            else if (voo == null)
+              const Padding(
+                padding: EdgeInsets.all(48),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else
+              ..._conteudo(context, voo),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _conteudo(BuildContext context, VooDetalhe voo) {
+    final tema = Theme.of(context);
+    return [
+      Row(
+        children: [
+          Expanded(
+            child: Text('${voo.origem}  →  ${voo.destino}',
+                style: tema.textTheme.titleLarge),
+          ),
+          StatusVoo(voo.status),
+        ],
+      ),
+      const SizedBox(height: 16),
+      Card.outlined(
+        child: Column(
+          children: [
+            _Linha(Icons.flight_takeoff, 'Partida',
+                formatarDataHora(voo.partida)),
+            _Linha(Icons.flight_land, 'Chegada', formatarDataHora(voo.chegada)),
+            _Linha(Icons.airplanemode_active, 'Aeronave',
+                '${voo.prefixoAeronave} (${voo.modeloAeronave})'),
+            _Linha(Icons.event_seat_outlined, 'Lugares livres',
+                '${voo.lugaresDisponiveis}'),
+            _Linha(Icons.payments_outlined, 'Preço',
+                '${formatarDinheiro(voo.precoBase)} (valor fictício)'),
+          ],
+        ),
+      ),
+      const SizedBox(height: 8),
+      Text('Horários de Brasília. Puxe para baixo para atualizar o status.',
+          style: tema.textTheme.bodySmall),
+    ];
+  }
+}
+
+class _Linha extends StatelessWidget {
+  const _Linha(this.icone, this.rotulo, this.valor);
+
+  final IconData icone;
+  final String rotulo;
+  final String valor;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Icon(icone),
+      title: Text(rotulo),
+      subtitle: Text(valor),
+      dense: true,
+    );
+  }
+}

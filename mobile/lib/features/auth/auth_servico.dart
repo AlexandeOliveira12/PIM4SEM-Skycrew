@@ -40,8 +40,48 @@ class AuthServico {
     return UsuarioLogado.deJson(resposta.data!);
   }
 
-  Future<void> reenviarCodigo() =>
-      _api.chamar((dio) => dio.post<void>('auth/codigo/reenviar'));
+  /// Reenvia o código. No login usa o cookie `mfa_pendente`; no cadastro
+  /// (conta `Pendente`) precisa do [email].
+  Future<void> reenviarCodigo({String? email}) => _api.chamar(
+        (dio) => dio.post<void>(
+          'auth/codigo/reenviar',
+          data: email == null ? null : {'email': email},
+        ),
+      );
+
+  /// Cadastro de passageiro (item 8). A API responde 202 com a mesma
+  /// mensagem, exista ou não o e-mail ou o CPF (não revela quem tem conta).
+  Future<String> cadastrar({
+    required String nome,
+    String? nomeSocial,
+    required String cpf,
+    required String email,
+    required String senha,
+  }) async {
+    final resposta = await _api.chamar(
+      (dio) => dio.post<Map<String, dynamic>>('auth/cadastro', data: {
+        'nome': nome,
+        // RN-20: opcional. Nenhum campo de raça, etnia ou religião (RN-21).
+        if (nomeSocial != null && nomeSocial.isNotEmpty) 'nomeSocial': nomeSocial,
+        'cpf': cpf,
+        'email': email,
+        'senha': senha,
+      }),
+    );
+    return resposta.data?['mensagem'] as String? ?? '';
+  }
+
+  /// Confirma a conta com o código do e-mail. A API já devolve os cookies de
+  /// login (a conta passa de `Pendente` para `Ativo`).
+  Future<UsuarioLogado> confirmarCadastro(String email, String codigo) async {
+    final resposta = await _api.chamar(
+      (dio) => dio.post<Map<String, dynamic>>('auth/cadastro/confirmar', data: {
+        'email': email,
+        'codigo': codigo,
+      }),
+    );
+    return UsuarioLogado.deJson(resposta.data!);
+  }
 
   /// Volta a sessão guardada ao abrir o app. Se o `access_token` venceu, o
   /// [ClienteApi] faz o refresh sozinho.
