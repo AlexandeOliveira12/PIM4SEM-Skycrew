@@ -49,24 +49,24 @@ vazamento do banco de teste não pode expor ninguém.
 
 ### Onde o aviso tem que aparecer
 
-- [ ] **Telas do Web:** rodapé fixo em todas as páginas com o texto "Sistema
+- [x] **Telas do Web:** rodapé fixo em todas as páginas com o texto "Sistema
   acadêmico (PIM IV - UNIP). Todos os dados são fictícios."
-- [ ] **App:** o mesmo texto na tela de login e na tela "Sobre".
-- [ ] **Dados de teste do banco:** comentário no topo do arquivo de carga
+- [x] **App:** o mesmo texto na tela de login e na tela "Sobre".
+- [x] **Dados de teste do banco:** comentário no topo do arquivo de carga
   (ex: `-- DADOS FICTÍCIOS: nenhum dado pertence a pessoa ou empresa real`).
-- [ ] **`.env.exemplo`:** só valores fictícios, com o mesmo comentário no topo.
+- [x] **`.env.exemplo`:** só valores fictícios, com o mesmo comentário no topo.
 - [ ] **Relatório:** aviso na primeira vez que aparecer dado (tabela ou
   figura), e todo print de tela com "dados fictícios" na legenda (ex:
   "Figura 5 - Tela de reservas (dados fictícios)").
-- [ ] **E-mails enviados pelo sistema** (código MFA): rodapé "Mensagem de
+- [x] **E-mails enviados pelo sistema** (código MFA): rodapé "Mensagem de
   teste do sistema acadêmico SkyCrew (fictício)".
 
 ### Verificação antes de entregar
 
-- [ ] Procurar no repo domínios de e-mail reais (`gmail`, `hotmail`,
+- [x] Procurar no repo domínios de e-mail reais (`gmail`, `hotmail`,
   `outlook`, `yahoo`, `uol`, `bol`). Só pode aparecer em texto de exemplo do
   que é proibido, como esta lista.
-- [ ] Conferir que todo valor em reais nos `docs/` tem "(valor fictício)" ou
+- [x] Conferir que todo valor em reais nos `docs/` tem "(valor fictício)" ou
   um aviso no início da tabela.
 - [ ] Conferir cada print do relatório: nenhum dado real visível (inclusive
   e-mail logado no navegador, nome de usuário do Windows, abas abertas).
@@ -186,6 +186,11 @@ Uma linha por verificação.
 | SEG-03 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Sem cookie: 401. Token mandado no header `Authorization: Bearer`: 401 |
 | SEG-04 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Matriz com os 7 perfis: 57 conferências, todas com o código esperado (403 onde o contrato não deixa). Perfil falsificado no `localStorage` abre só a "casca" da tela; a API recusa tudo (403) |
 | SEG-05 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Passageiro pedindo ou cancelando reserva de outro: 404. `passageiroId` mandado pelo passageiro é ignorado |
+| SEG-06 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Passageiro descartável fictício (Helena Teste Prado, 000.000.000-11): 5 senhas erradas dão 401; a 6ª, com a senha certa, também dá 401 "Credenciais inválidas.", a mesma resposta de um e-mail que não existe. No banco, `BloqueadoAte` = agora + 15 min (RN-15). Obs: na 1ª tentativa os pedidos bateram no limite de 20 por minuto do `/auth` (429) e o teste foi refeito depois de 1 minuto |
+| SEG-07 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Passageiro descartável fictício (Igor Teste Lima, 000.000.000-12): 5 códigos errados dão 401; depois disso o código certo dá 401 "Código inválido ou vencido." e o login com a senha certa também é recusado (bloqueio de 15 min no banco) |
+| SEG-08 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Reuso: o mesmo código com o mesmo desafio (`mfa_pendente`) dá 200 na 1ª vez e 401 na 2ª. Vencimento (10 min): coberto pelo teste automático `EntidadesTests` (código válido aos 9 min e recusado aos 10) |
+| SEG-09 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Renovar a sessão troca o `refresh_token` (204). Mandar o antigo depois: 401 "Sessão encerrada.". E o reuso do antigo derruba também o novo (401), a proteção contra roubo de sessão do ADR-0003 |
+| SEG-10 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Logout 204; o `refresh_token` de antes do logout dá 401 |
 | SEG-11 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | `' OR 1=1 --` na busca devolve lista vazia; `'; DROP TABLE Voo;--` no filtro não faz nada |
 | SEG-12 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Modelo de aeronave com `<img src=x onerror=...>` aparece como texto; nada executa |
 | SEG-13 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | `PUT /funcionarios` com `email` e `usuarioId` a mais: campos ignorados |
@@ -193,7 +198,15 @@ Uma linha por verificação.
 | SEG-15 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | O 500 do defeito acima veio só com `{ "mensagem": "Erro interno..." }`, sem detalhe |
 | SEG-16 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Origem estranha: sem `Access-Control-Allow-Origin`. Origem do Web: aceita |
 | SEG-17 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Log da API sem a senha de teste e sem token JWT |
+| SEG-18 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Coluna `SenhaHash`: 84 caracteres no formato do `PasswordHasher`; as 14 contas do banco local (todas com a mesma senha fictícia de teste) têm hashes diferentes (salt aleatório). `GET /passageiros/me` e `GET /passageiros` (atendente) não trazem nenhum campo de senha ou hash |
 | SEG-19 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | `dotnet list package --vulnerable` no Web: nenhum |
+| SEG-20 | 02/11/2026 | Vinícius (3ª pessoa) | Sim | `PersistCookieJar` em `getApplicationSupportDirectory`; no emulador, pasta `files/cookies` só do app (`drwx------`); `allowBackup="false"` no `AndroidManifest.xml` |
+| SEG-21 | 02/11/2026 | Vinícius (3ª pessoa) | Sim | `badCertificateCallback` só no modo debug e só para `10.0.2.2` e `localhost` (conferido também na revisão do código de 02/11) |
+| SEG-22 | 02/11/2026 | Vinícius (3ª pessoa) | Sim | Nenhuma senha, chave, token ou URL com senha nos arquivos `.dart`. A chave de assinatura do APK (`.jks` e `key.properties`) fica fora do Git |
+| SEG-23 | 02/11/2026 | Vinícius (3ª pessoa) | Sim | No emulador: Sair, fechar e abrir o app volta para o login; pasta de cookies vazia. Sem internet, os cookies são apagados do mesmo jeito |
+| SEG-24 | 02/11/2026 | Vinícius (3ª pessoa) | Sim | Nenhum `print(`, `debugPrint(` ou `log(` em `lib/` |
+| SEG-25 | 02/11/2026 | Vinícius (3ª pessoa) | Sim | `flutter pub outdated`: pacotes de rede e de armazenamento na última versão; só `cupertino_icons` (ícones) tem versão nova |
+| Extra (app) | 02/11/2026 | Vinícius (3ª pessoa) | Sim, depois da correção | Teste pelo OWASP Mobile Top 10 e MASVS, sem falha grave. 4 lacunas corrigidas: APK de entrega com chave própria, ofuscação, `FLAG_SECURE` no APK de entrega e tela "Sobre e privacidade" (LGPD). Detalhe no `docs/05`, seção "Teste pelo OWASP e correções" |
 | Extra | 02/11/2026 | Claude, a pedido do Alexandre | Sim, depois da correção | **Achado:** o Administrador conseguia desativar a própria conta ou rebaixar o próprio perfil e ficar trancado fora. Corrigido: a API responde 409 e o Web esconde o botão |
 | Extra | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Limite de login: na 21ª tentativa em 1 minuto, 429 com mensagem genérica |
 | Extra | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Cabeçalhos de segurança (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, CSP): na API (`Program.cs`, com teste) e no Web em container (`nginx-web.conf`) |
@@ -202,6 +215,14 @@ Uma linha por verificação.
 | SEG-42 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Portas de `db`, `mail`, `api` e `web` presas em `127.0.0.1` |
 | SEG-43 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Login com a API em container: o código chegou só no Mailpit local |
 | SEG-44 | 02/11/2026 | Claude, a pedido do Alexandre | Sim, depois da correção | **Achado:** o banco e o Mailpit usavam `latest`. Corrigido: SQL Server 2022 CU27 fixo pelo digest, Mailpit `v1.32.0`, nginx `1.30` (a 1.27 tinha 4 falhas publicadas) |
+| SEG-30 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | O login `skycrew_app` (usado pela API) tem só `db_datareader`, `db_datawriter`, `EXECUTE` e `CONNECT`; `DELETE` negado no esquema; não é `sysadmin` nem `db_owner` |
+| SEG-31 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Nas 6 procedures `usp_` (`0002_procedures_triggers.sql`): nenhum `EXEC(...)` nem `sp_executesql` |
+| SEG-32 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Reserva no SKY-1009 criada e cancelada pelo app (API) com a passageira fictícia Helena: o `ReservaLog` gravou "Criada" e "Cancelada" com `UsuarioId` 3001, que é a conta dela |
+| SEG-33 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | `schema.sql` e `0001_criar_tabelas.sql` sem coluna de raça, etnia, religião ou origem étnica (RN-21) |
+| SEG-34 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | `dados-teste.sql`: aviso de dados fictícios na 1ª linha; todos os e-mails `.example`; todos os nomes de pessoa com "Teste"; CPFs `00000000001` a `00000000004` |
+| SEG-50 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Busca em todos os arquivos do Git: nenhum e-mail fora de `.example`/`example.com` (só a lista de proibidos deste arquivo), nenhum CPF fora da sequência de teste, nenhum dado pessoal de quem participa do projeto. Valores em reais nos `docs/`: todos com "(fictício)" no texto ou no cabeçalho da tabela |
+| SEG-51 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Web: aviso no rodapé dos 2 layouts (`MainLayout` e `LayoutSimples`). App: telas de login, cadastro, código e "Sobre e privacidade". E-mail do código MFA: mesmo aviso no fim da mensagem |
+| SEG-52 | - | Alexandre, na montagem do relatório | Pendente | Ainda não há prints de tela no relatório (só o organograma). Conferir cada print quando ele entrar: só dados fictícios, legenda com "(dados fictícios)", sem e-mail do navegador, usuário do Windows ou abas abertas |
 | SEG-01 a 19 (Docker) | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Bateria de 84 conferências repetida com a API e o Web em container: 84 OK |
 | Extra | 02/11/2026 | Claude, a pedido do Alexandre | Limite conhecido | Conta bloqueada perde a renovação e o login na hora, mas o token de acesso que já tinha vale até vencer (até 15 min, ADR-0003). Texto da tela corrigido para não prometer "na hora" |
 

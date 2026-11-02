@@ -199,7 +199,7 @@ Todos podem adicionar itens.
 
 **R51 - xUnit.net**
 - XUNIT.NET. **xUnit.net**: documentation. [S. l.]: .NET Foundation, 2026. Disponível em: https://xunit.net/. Acesso em: 26 out. 2026.
-- Onde usamos: `web/src/SkyCrew.Api.Tests/` (testes automáticos da API, pipeline mínimo do item 21).
+- Onde usamos: `web/src/SkyCrew.Api.Tests/` (testes automáticos da API, pipeline mínimo do item 21); `docs/06` (arquitetura).
 - [ ] Validado
 
 **R52 - THROW (Transact-SQL)**
@@ -273,7 +273,7 @@ entra no app: `docs/05`, seção "Tecnologias usadas no app".
 
 **R72 - Gerência de estado simples no Flutter**
 - GOOGLE. **Simple app state management**. [S. l.]: Google, 2026. Disponível em: https://docs.flutter.dev/data-and-backend/state-mgmt/simple. Acesso em: 2 nov. 2026.
-- Onde usamos: `mobile/lib/features/auth/sessao.dart` (`ChangeNotifier` com o `provider`, como a página ensina); justifica a escolha do R62.
+- Onde usamos: `mobile/lib/features/auth/sessao.dart` (`ChangeNotifier` com o `provider`, como a página ensina); justifica a escolha do R62; `docs/06` (arquitetura).
 - [x] Validado
 
 ### 5.2 Pacotes do app (pub.dev)
@@ -332,7 +332,7 @@ entra no app: `docs/05`, seção "Tecnologias usadas no app".
 
 **R77 - Testes no Flutter (`flutter_test`)**
 - GOOGLE. **Testing Flutter apps**. [S. l.]: Google, 2026. Disponível em: https://docs.flutter.dev/testing/overview. Acesso em: 2 nov. 2026.
-- Onde usamos: `mobile/test/` (35 testes de unidade e de widget, rodados também pelo `devops/ci-cd/pipeline.sh`).
+- Onde usamos: `mobile/test/` (35 testes de unidade e de widget, rodados também pelo `devops/ci-cd/pipeline.sh`); `docs/06` (arquitetura).
 - [x] Validado
 
 **R78 - Build de entrega para Android**
@@ -452,7 +452,7 @@ Também usados pelo app, já listados em outras seções: R01 (LGPD, tela "Sobre
 
 **R40 - REST**
 - FIELDING, R. T. **Architectural Styles and the Design of Network-based Software Architectures**. 2000. Tese (Doutorado em Information and Computer Science) - University of California, Irvine, 2000. Disponível em: https://ics.uci.edu/~fielding/pubs/dissertation/top.htm. Acesso em: 26 out. 2026.
-- Onde usamos: `docs/api-contract.md`, `docs/04` (APIs REST).
+- Onde usamos: `docs/api-contract.md`, `docs/04` (APIs REST); `docs/06` (arquitetura).
 - [ ] Validado
 
 **R41 - Business Model Canvas**
