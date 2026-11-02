@@ -87,3 +87,24 @@ do sistema), o que deixa a chamada mais lenta e pode dar conflito de nome.
   o banco de cada ambiente.
 - **Relatório (Etapa 7):** procedures, triggers e scripts entram como exemplos
   de código no `docs/07`.
+
+## Conferência com o código (02/11/2026)
+
+Feita pelo Alexandre (2ª pessoa), no lugar do Isaak (4ª pessoa), com o Claude,
+comparando este ADR com o código em `web/src/`, `mobile/` e `database/`. O
+modelo misto foi seguido: EF Core nos cadastros, procedures e triggers nas
+regras críticas, travas `UPDLOCK, HOLDLOCK`, `HasTrigger` no mapeamento de
+`Voo` e `Reserva` e o `SESSION_CONTEXT` gravado pelo
+`SessionContextInterceptor` (SEG-31 e SEG-32 testados). Diferenças:
+
+- **Procedures:** o banco tem 6, não 4. Além das da tabela, existem
+  `usp_AlterarVoo` (as mesmas conferências do cadastro ao editar um voo,
+  RN-02 e RN-03) e `usp_ObterDashboard` (os números do dashboard, RN-17).
+  Lista completa no `docs/07`.
+- **`usp_FazerCheckin`:** existe no banco, mas a API ainda não chama, porque
+  o check-in é o item 11 do backlog ("se der tempo").
+- **Quem roda os scripts:** é o `devops/docker/banco-inicializar.sh`, na
+  ordem numérica. O pipeline (`devops/ci-cd/pipeline.sh`) não mexe no banco.
+- **"Excluir" cadastros (seção 1):** o contrato de API decidiu que nada é
+  excluído: os cadastros têm o campo `Ativo` e são desativados, e voo e
+  reserva mudam de status. O login da API tem `DELETE` negado (SEG-30).

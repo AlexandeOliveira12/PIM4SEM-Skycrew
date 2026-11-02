@@ -143,3 +143,28 @@ verificação rigorosa de identidade, sem criar um atalho para pular o MFA.)**
   o banco.
 - **Relatório:** este ADR cobre a parte de MFA e segurança das Etapas 4 e 5,
   com a OWASP nas Referências.
+
+## Conferência com o código (02/11/2026)
+
+Feita pelo Alexandre (2ª pessoa), no lugar do Isaak (4ª pessoa), com o Claude,
+comparando este ADR com o código em `web/src/`, `mobile/` e `database/`. As
+regras do código e da sessão foram seguidas e testadas (SEG-06 a SEG-10):
+código de 8 caracteres com 31 símbolos gerado pelo `RandomNumberGenerator`,
+hash HMAC-SHA256, 10 minutos, uso único, até 3 reenvios, rotação do
+`refresh_token` e cancelamento de todos os tokens quando um antigo é usado de
+novo, e uma renovação por vez no Web (`ApiCredenciaisHandler`) e no app
+(interceptador do `dio`). Diferenças:
+
+- **Bloqueio por tentativas (seção 1):** é temporário. Depois de 5 senhas ou
+  5 códigos errados, o campo `Usuario.BloqueadoAte` recebe agora + 15 minutos
+  e o `Status` continua `Ativo`. O status `Bloqueado` é só o bloqueio manual
+  feito pelo Administrador (tela Administração).
+- **Avisos por e-mail (seção 5) e código nas ações sensíveis (seção 2): não
+  foram feitos.** O aviso de código errado ou conta bloqueada, o aviso ao
+  e-mail antigo e o código para trocar senha ou e-mail são do item 23 do
+  backlog ("se der tempo"). No relatório, entram como evolução futura. As
+  mensagens genéricas de erro foram feitas.
+- **Caixa de e-mail falsa:** foi escolhido o Mailpit (`v1.32.0`); o smtp4dev
+  não é usado.
+- **Mobile:** o pacote foi escolhido pelo Vinícius (3ª pessoa) em 02/11/2026:
+  `dio` + `dio_cookie_manager` + `cookie_jar` (ADR-0002).

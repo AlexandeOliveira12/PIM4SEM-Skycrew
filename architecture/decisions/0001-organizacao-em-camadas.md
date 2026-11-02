@@ -98,3 +98,18 @@ Cada camada só chama a camada logo abaixo dela:
   Tripulacao, Passageiro, Funcionario e Reserva). Os de `Usuario`
   (autenticação), `Destino`, `Despesa` e do dashboard foram criados no mesmo
   dia, como rascunho para o Isaak revisar.
+
+## Conferência com o código (02/11/2026)
+
+Feita pelo Alexandre (2ª pessoa), no lugar do Isaak (4ª pessoa), com o Claude,
+comparando este ADR com o código em `web/src/`, `mobile/` e `database/`. A
+decisão foi seguida como escrita:
+
+- API (`SkyCrew.Api`) e Web (`SkyCrew.Web`) são projetos separados na mesma
+  solução; o app usa só a API.
+- Nenhum Service nem Endpoint usa o `AppDbContext`: o acesso ao banco fica só
+  nos Repositories, todos com interface (ex: `IVooRepository`), entregues por
+  injeção de dependência no `Program.cs`.
+- Além das pastas da tabela, a API tem `Contratos/` (objetos de entrada e
+  saída e os mapeadores, para nunca devolver a entidade direto) e `Comum/`
+  (erros, validação, opções e valores fixos). Detalhe no `docs/06`.

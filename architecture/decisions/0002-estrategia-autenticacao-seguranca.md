@@ -83,10 +83,10 @@ futuro sem quebrar as senhas antigas.
 ```csharp
 // Program.cs da API
 builder.Services.Configure<PasswordHasherOptions>(o => o.IterationCount = 210_000);
-builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+builder.Services.AddSingleton<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 
 // Criar ou trocar a senha (cadastro, primeiro acesso, troca de senha)
-usuario.SenhaHash = _hasher.HashPassword(usuario, senhaDigitada);
+usuario.DefinirSenhaHash(_hasher.HashPassword(usuario, senhaDigitada));
 
 // Login
 var resultado = _hasher.VerifyHashedPassword(usuario, usuario.SenhaHash, senhaDigitada);
@@ -97,7 +97,7 @@ if (resultado == PasswordVerificationResult.Failed)
 if (resultado == PasswordVerificationResult.SuccessRehashNeeded)
 {
     // hash antigo (ex: menos repetições): gerar um novo e salvar
-    usuario.SenhaHash = _hasher.HashPassword(usuario, senhaDigitada);
+    usuario.DefinirSenhaHash(_hasher.HashPassword(usuario, senhaDigitada));
 }
 ```
 
@@ -156,3 +156,20 @@ if (resultado == PasswordVerificationResult.SuccessRehashNeeded)
   proteção vem do HTTPS (`Secure`) e do armazenamento privado do app.
 - DevOps (Vinícius) precisa garantir HTTPS obrigatório em todo ambiente
   (Secure só funciona sobre HTTPS).
+
+## Conferência com o código (02/11/2026)
+
+Feita pelo Alexandre (2ª pessoa), no lugar do Isaak (4ª pessoa), com o Claude,
+comparando este ADR com o código em `web/src/`, `mobile/` e `database/`. A
+decisão foi seguida (cookies `Secure`, `HttpOnly` e `SameSite=Lax`, nada de
+`Bearer`, `PasswordHasher` com 210.000 repetições, SEG-02, SEG-03 e SEG-18
+testados). Diferenças de texto:
+
+- **Exemplo de código corrigido acima:** desde 27/10/2026 (ajuste aos padrões
+  de PANET) a entidade `Usuario` tem `private set`, então o hash é gravado
+  pelo método `usuario.DefinirSenhaHash(...)`, e não mais por
+  `usuario.SenhaHash = ...`. O `PasswordHasher` é registrado com
+  `AddSingleton` (não guarda nada entre um uso e outro), e não `AddScoped`.
+- **`/auth/senha`:** citada na regra de senha, é do item 23 do backlog
+  ("se der tempo") e ainda não existe. Hoje a regra de 14 a 64 caracteres vale
+  para `/auth/cadastro` e `/auth/primeiro-acesso`.

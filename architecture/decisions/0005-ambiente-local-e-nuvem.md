@@ -79,3 +79,20 @@ item 6).
 - **Relatório (Etapa 8):** mostra o ambiente local real (containers) e a
   arquitetura de nuvem planejada, explicando que o sistema já foi feito para
   essa mudança.
+
+## Conferência com o código (02/11/2026)
+
+Feita pelo Alexandre (2ª pessoa), no lugar do Isaak (4ª pessoa), com o Claude,
+comparando este ADR com o código em `web/src/`, `mobile/` e `database/`. A
+decisão foi seguida: o Docker Compose sobe `db`, `mail`, `api` e `web`, todos
+com versão fixa e portas só em `127.0.0.1`; configuração por variável de
+ambiente (`.env`, fora do Git), `GET /health` e logs na saída padrão
+(SEG-40 a SEG-44 testados). Diferenças:
+
+- **Caixa de e-mail (`mail`):** é o Mailpit, com SMTP na porta 1025 e a
+  página de leitura em `http://localhost:8025` (não a porta 25).
+- **Web:** o Blazor WebAssembly é servido por um nginx 1.30 no container,
+  com HTTPS e cabeçalhos de segurança (`devops/docker/nginx-web.conf`).
+- **Provedor da proposta (seção 3):** escolhido pelo Vinícius (3ª pessoa) em
+  02/11/2026: Microsoft Azure. Serviços, custos fictícios e escala no
+  `docs/08`.
