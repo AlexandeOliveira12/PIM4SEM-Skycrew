@@ -65,12 +65,12 @@ Todos podem adicionar itens.
 
 **R07 - RFC 7519 (JWT)**
 - JONES, M.; BRADLEY, J.; SAKIMURA, N. **RFC 7519**: JSON Web Token (JWT). [S. l.]: IETF, 2015. Disponível em: https://www.rfc-editor.org/rfc/rfc7519. Acesso em: 26 out. 2026.
-- Onde usamos: ADR-0002, ADR-0003.
+- Onde usamos: ADR-0002, ADR-0003 e o app (`mobile/`), que recebe o JWT no cookie `access_token`.
 - [ ] Validado
 
 **R08 - RFC 6265 (cookies)**
 - BARTH, A. **RFC 6265**: HTTP State Management Mechanism. [S. l.]: IETF, 2011. Disponível em: https://www.rfc-editor.org/rfc/rfc6265. Acesso em: 26 out. 2026.
-- Onde usamos: ADR-0002 (cookies `Secure`, `HttpOnly`, `SameSite`).
+- Onde usamos: ADR-0002 (cookies `Secure`, `HttpOnly`, `SameSite`) e o app (`mobile/`), que guarda e reenvia os cookies pelo `cookie_jar` (R32).
 - [ ] Validado
 
 **R09 - RFC 8018 (PBKDF2)**
@@ -244,45 +244,120 @@ Todos podem adicionar itens.
 
 ## 5. Tecnologias - Mobile
 
+Tudo o que o app Flutter (`mobile/`) usa, conferido na internet pelo Vinícius
+(3ª pessoa) em 02/11/2026: os links abrem, os títulos batem e as versões dos
+pacotes são as do `mobile/pubspec.yaml`. Resumo do que é cada coisa e onde
+entra no app: `docs/05`, seção "Tecnologias usadas no app".
+
+### 5.1 Linguagem e framework
+
 **R29 - Flutter**
-- GOOGLE. **Flutter documentation**. [S. l.]: Google, 2026. Disponível em: https://docs.flutter.dev/. Acesso em: 26 out. 2026.
-- Onde usamos: `docs/05`, `mobile/`.
-- [ ] Validado
+- GOOGLE. **Flutter documentation**. [S. l.]: Google, 2026. Disponível em: https://docs.flutter.dev/. Acesso em: 2 nov. 2026.
+- Onde usamos: `docs/05`, `mobile/` (framework do app; versão 3.47.9, canal stable).
+- [x] Validado
 
 **R30 - Dart**
-- GOOGLE. **Dart documentation**. [S. l.]: Google, 2026. Disponível em: https://dart.dev/docs. Acesso em: 26 out. 2026.
-- Onde usamos: `docs/05`, `mobile/`.
-- [ ] Validado
+- GOOGLE. **Dart documentation**. [S. l.]: Google, 2026. Disponível em: https://dart.dev/docs. Acesso em: 2 nov. 2026.
+- Onde usamos: `docs/05`, `mobile/` (linguagem do app; versão 3.13.7).
+- [x] Validado
 
-**R31 - Pacote dio** (escolhido pelo Vinícius em 02/11/2026)
-- CFUG. **dio**. [S. l.]: pub.dev, 2026. Disponível em: https://pub.dev/packages/dio. Acesso em: 26 out. 2026.
-- Onde usamos: `mobile/` (cliente HTTP do app), ADR-0002.
-- [ ] Validado
+**R70 - Material Design 3**
+- GOOGLE. **Material Design 3**. [S. l.]: Google, 2026. Disponível em: https://m3.material.io/. Acesso em: 2 nov. 2026.
+- Onde usamos: `mobile/` (componentes visuais e cores do app, `ColorScheme.fromSeed`, tema claro e escuro).
+- [x] Validado
 
-**R32 - Pacote cookie_jar** (escolhido pelo Vinícius em 02/11/2026)
-- CFUG. **cookie_jar**. [S. l.]: pub.dev, 2026. Disponível em: https://pub.dev/packages/cookie_jar. Acesso em: 26 out. 2026.
-- Onde usamos: `mobile/` (guardar os cookies no app, `PersistCookieJar`), ADR-0002.
-- [ ] Validado
+**R71 - Internacionalização no Flutter (`flutter_localizations`)**
+- GOOGLE. **Internationalizing Flutter apps**. [S. l.]: Google, 2026. Disponível em: https://docs.flutter.dev/ui/internationalization. Acesso em: 2 nov. 2026.
+- Onde usamos: `mobile/lib/main.dart` (app em português do Brasil, inclusive o calendário da busca de voos).
+- [x] Validado
 
-**R60 - Pacote dio_cookie_manager**
+**R72 - Gerência de estado simples no Flutter**
+- GOOGLE. **Simple app state management**. [S. l.]: Google, 2026. Disponível em: https://docs.flutter.dev/data-and-backend/state-mgmt/simple. Acesso em: 2 nov. 2026.
+- Onde usamos: `mobile/lib/features/auth/sessao.dart` (`ChangeNotifier` com o `provider`, como a página ensina); justifica a escolha do R62.
+- [x] Validado
+
+### 5.2 Pacotes do app (pub.dev)
+
+**R31 - Pacote dio** (escolhido pelo Vinícius em 02/11/2026; versão 5.11.1)
+- CFUG. **dio**. [S. l.]: pub.dev, 2026. Disponível em: https://pub.dev/packages/dio. Acesso em: 2 nov. 2026.
+- Onde usamos: `mobile/lib/core/api/cliente_api.dart` (cliente HTTP do app e interceptador do refresh no 401), ADR-0002.
+- [x] Validado
+
+**R32 - Pacote cookie_jar** (escolhido pelo Vinícius em 02/11/2026; versão 4.0.9)
+- CFUG. **cookie_jar**. [S. l.]: pub.dev, 2026. Disponível em: https://pub.dev/packages/cookie_jar. Acesso em: 2 nov. 2026.
+- Onde usamos: `mobile/lib/core/api/cliente_api.dart` (guardar os cookies no app, `PersistCookieJar`), ADR-0002.
+- [x] Validado
+
+**R60 - Pacote dio_cookie_manager** (versão 3.5.0)
 - CFUG. **dio_cookie_manager**. [S. l.]: pub.dev, 2026. Disponível em: https://pub.dev/packages/dio_cookie_manager. Acesso em: 2 nov. 2026.
-- Onde usamos: `mobile/` (liga o `cookie_jar` ao `dio`: guarda e reenvia os cookies a cada pedido).
-- [ ] Validado
+- Onde usamos: `mobile/lib/core/api/cliente_api.dart` (liga o `cookie_jar` ao `dio`: guarda e reenvia os cookies a cada pedido).
+- [x] Validado
 
-**R61 - Pacote path_provider**
+**R61 - Pacote path_provider** (versão 2.1.6)
 - GOOGLE. **path_provider**. [S. l.]: pub.dev, 2026. Disponível em: https://pub.dev/packages/path_provider. Acesso em: 2 nov. 2026.
-- Onde usamos: `mobile/` (pasta privada do app para os cookies, SEG-20).
-- [ ] Validado
+- Onde usamos: `mobile/lib/core/api/cliente_api.dart` (pasta privada do app para os cookies, `getApplicationSupportDirectory`, SEG-20).
+- [x] Validado
 
-**R62 - Pacote provider**
+**R62 - Pacote provider** (versão 6.1.5+1)
 - ROUSSELET, R. **provider**. [S. l.]: pub.dev, 2026. Disponível em: https://pub.dev/packages/provider. Acesso em: 2 nov. 2026.
-- Onde usamos: `mobile/` (gerência de estado do app, ex: usuário logado).
-- [ ] Validado
+- Onde usamos: `mobile/lib/main.dart` e `sessao.dart` (gerência de estado: usuário logado e serviços da API).
+- [x] Validado
 
-**R63 - Pacote flutter_lints**
+**R63 - Pacote flutter_lints** (versão 6.0.0, só no desenvolvimento)
 - GOOGLE. **flutter_lints**. [S. l.]: pub.dev, 2026. Disponível em: https://pub.dev/packages/flutter_lints. Acesso em: 2 nov. 2026.
-- Onde usamos: `mobile/` (verificação automática do código, `flutter analyze`).
-- [ ] Validado
+- Onde usamos: `mobile/analysis_options.yaml` (verificação automática do código, `flutter analyze`).
+- [x] Validado
+
+### 5.3 Ferramentas de desenvolvimento e testes
+
+**R73 - Instalação do Flutter para Android**
+- GOOGLE. **Set up Android development**. [S. l.]: Google, 2026. Disponível em: https://docs.flutter.dev/platform-integration/android/setup. Acesso em: 2 nov. 2026.
+- Onde usamos: preparação do ambiente (Flutter em `C:\src\flutter`, `flutter doctor`, licenças do Android), `mobile/README.md`.
+- [x] Validado
+
+**R74 - Android Studio**
+- GOOGLE. **Android Studio**. [S. l.]: Android Developers, 2026. Disponível em: https://developer.android.com/studio. Acesso em: 2 nov. 2026.
+- Onde usamos: ambiente do app (Android SDK 36, Command-line Tools; versão Rabbit 2, 2026.2.2).
+- [x] Validado
+
+**R75 - Android Emulator**
+- GOOGLE. **Run apps on the Android Emulator**. [S. l.]: Android Developers, 2026. Disponível em: https://developer.android.com/studio/run/emulator. Acesso em: 2 nov. 2026.
+- Onde usamos: testes do app no aparelho virtual "Medium Phone" (API 37), que acessa a API do computador por `10.0.2.2`.
+- [x] Validado
+
+**R76 - Android NDK**
+- GOOGLE. **Android NDK**. [S. l.]: Android Developers, 2026. Disponível em: https://developer.android.com/ndk. Acesso em: 2 nov. 2026.
+- Onde usamos: exigido pelo build Android do Flutter (versão 28.2.13676358); o app não tem código nativo próprio.
+- [x] Validado
+
+**R77 - Testes no Flutter (`flutter_test`)**
+- GOOGLE. **Testing Flutter apps**. [S. l.]: Google, 2026. Disponível em: https://docs.flutter.dev/testing/overview. Acesso em: 2 nov. 2026.
+- Onde usamos: `mobile/test/` (35 testes de unidade e de widget, rodados também pelo `devops/ci-cd/pipeline.sh`).
+- [x] Validado
+
+**R78 - Build de entrega para Android**
+- GOOGLE. **Build and release an Android app**. [S. l.]: Google, 2026. Disponível em: https://docs.flutter.dev/deployment/android. Acesso em: 2 nov. 2026.
+- Onde usamos: `flutter build apk --release`, testado na bateria de 02/11/2026 (`LOG.md`).
+- [x] Validado
+
+### 5.4 Segurança do app
+
+**R79 - Certificado HTTPS no Dart (`badCertificateCallback`)**
+- GOOGLE. **badCertificateCallback property - HttpClient class - dart:io library**. [S. l.]: Dart API, 2026. Disponível em: https://api.dart.dev/dart-io/HttpClient/badCertificateCallback.html. Acesso em: 2 nov. 2026.
+- Onde usamos: `mobile/lib/core/api/cliente_api.dart` (aceita o certificado de desenvolvimento só em modo debug e só em `10.0.2.2` e `localhost`, SEG-21).
+- [x] Validado
+
+**R80 - Backup automático do Android (`allowBackup`)**
+- GOOGLE. **Back up user data with Auto Backup**. [S. l.]: Android Developers, 2026. Disponível em: https://developer.android.com/identity/data/autobackup. Acesso em: 2 nov. 2026.
+- Onde usamos: `mobile/android/app/src/main/AndroidManifest.xml` (`allowBackup="false"`: os cookies de login não vão para o backup do Google, SEG-20). A página recomenda desligar o backup quando o app lida com informação sensível.
+- [x] Validado
+
+**R81 - OWASP MASVS (segurança de apps móveis)**
+- OWASP FOUNDATION. **OWASP Mobile Application Security Verification Standard (MASVS)**. [S. l.]: OWASP, 2026. Disponível em: https://mas.owasp.org/MASVS/. Acesso em: 2 nov. 2026.
+- Onde usamos: `docs/05`, seção "Segurança do app": SEG-20 e SEG-24 se ligam à categoria MASVS-STORAGE (guardar dados) e SEG-21 à MASVS-NETWORK (comunicação).
+- [x] Validado
+
+Também usados pelo app, já listados em outras seções: R03 (ANAC 400/2016, aviso de direitos), R07 (JWT), R08 (cookies), R33 (Docker Compose, a API que o app chama) e R34 (Mailpit, onde chegam os códigos do MFA nos testes).
 
 ## 6. Tecnologias - Infraestrutura e ferramentas
 

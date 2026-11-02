@@ -38,6 +38,47 @@ marcadas com **(se der tempo)** só são feitas depois de todas as outras.
   **(se der tempo, backlog item 17)**. **Parte do app feita em 02/11/2026**;
   a tela do Web para escrever os textos ainda não existe.
 
+## Tecnologias usadas no app
+
+O app foi feito em Flutter (GOOGLE, 2026, R29), com a linguagem Dart
+(GOOGLE, 2026, R30), para Android. Ele só conversa com a API REST do
+projeto; não acessa o banco. As referências completas estão no
+`final-document/referencias.md`, seção 5.
+
+| Camada | Tecnologia (versão) | Para que serve no app | Referência |
+|---|---|---|---|
+| Framework e linguagem | Flutter 3.47.9 e Dart 3.13.7 | Telas, navegação e regras do app | R29, R30 |
+| Visual | Material Design 3 | Componentes, cores e tema claro/escuro | R70 |
+| Idioma | `flutter_localizations` (do Flutter) | App e calendário em português do Brasil | R71 |
+| Estado | `provider` 6.1.5+1 com `ChangeNotifier` | Guarda o usuário logado e avisa as telas quando ele muda | R62, R72 |
+| Comunicação com a API | `dio` 5.11.1 | Pedidos HTTPS; um interceptador renova a sessão ao receber 401 | R31 |
+| Sessão (cookies) | `cookie_jar` 4.0.9 + `dio_cookie_manager` 3.5.0 | Guarda e reenvia os cookies do JWT (`access_token`, `refresh_token`) | R32, R60, R07, R08 |
+| Armazenamento | `path_provider` 2.1.6 | Pasta privada do app onde ficam os cookies | R61 |
+| Qualidade do código | `flutter_lints` 6.0.0 | Verificação automática (`flutter analyze`) | R63 |
+| Testes | `flutter_test` (do Flutter) | 35 testes de unidade e de widget | R77 |
+| Ambiente | Android Studio, Android SDK 36, emulador (API 37), NDK 28.2 | Compilar e testar o app no computador | R73 a R76 |
+| Entrega | `flutter build apk --release` | Gerar o app para instalar | R78 |
+| Segurança | `badCertificateCallback` só em debug; `allowBackup="false"` | Certificado local só no desenvolvimento; cookies fora do backup | R79, R80, R81 |
+| Regra do negócio | Resolução ANAC nº 400/2016 | Texto do aviso de direitos do passageiro | R03 |
+
+Organização do código (convenções do `mobile/CLAUDE.md`):
+
+```
+mobile/lib/
+  main.dart                 início do app, tema, idioma e troca de telas pelo login
+  core/                     o que é comum a todo o app
+    api/                    cliente da API (dio + cookies + refresh) e erros
+    config.dart             endereço da API e aviso de dados fictícios
+    formatos.dart           datas no horário de Brasília e dinheiro em reais
+    widgets/                peças de tela reaproveitadas (aviso de dados fictícios)
+  features/                 uma pasta por parte do app
+    auth/                   login, código MFA, cadastro e sessão
+    voos/                   busca, detalhe, status, aviso de direitos e cultura
+    reservas/               reservar, minhas reservas e cancelar
+    inicio/                 tela inicial com as abas
+mobile/test/                testes automáticos (35)
+```
+
 ## Fluxo de navegação
 
 Situação em 02/11/2026 (itens 5, 7, 8 e 10):
@@ -179,7 +220,9 @@ para mostrar o texto assim que ele for cadastrado.
 
 ## Segurança do app (SEG-20 a SEG-25)
 
-Checklist em `docs/10-seguranca.md`, seção 3.2. Conferido pelo Vinícius
+Checklist em `docs/10-seguranca.md`, seção 3.2. Os itens correspondem às categorias
+MASVS-STORAGE e MASVS-NETWORK do padrão OWASP MASVS (OWASP FOUNDATION,
+2026, R81). Conferido pelo Vinícius
 (3ª pessoa) em 02/11/2026, com o app pronto. Resultado para o Alexandre
 (2ª pessoa) passar para a seção 5 do `docs/10` (arquivo da área Web):
 
