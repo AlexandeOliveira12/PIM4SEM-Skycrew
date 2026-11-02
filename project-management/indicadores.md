@@ -19,6 +19,21 @@ não conta. As tarefas planejadas são as células de cada linha do
 | 3.1 | 5 | 0 | 0% | Nenhuma tarefa começou |
 | 3.2 | 5 | 0 | 0% | Em andamento (24/10–30/10) |
 
+## Visão geral em 02/11/2026
+
+- **Tempo:** a meta interna (01/11) passou. Estamos no Buffer 1 (até 06/11);
+  faltam 12 dias para o prazo oficial (14/11).
+- **Tarefas (Cronograma do Notion, sem os buffers):** 14 de 26 com "Done"
+  (54%). Novas desde 26/10: as 3 tarefas Web do Alexandre (2.1, 2.2 e 3.1)
+  e as 2 de DevOps (2.2 containers e 3.2 pipeline), feitas pelo Alexandre
+  em 02/11 para o Vinícius focar no mobile.
+- **Backlog:** 11 de 17 obrigatórios concluídos (1, 2, 3, 4, 6, 9, 12, 14,
+  15, 20 e 21). Em andamento: 25 (segurança: Web e DevOps feitos, falta o
+  mobile). Faltam: mobile (5, 7, 8, 10, 22).
+- **Código:** API, Web e Docker completos no escopo obrigatório (79 testes
+  automáticos e 84 conferências de segurança passando, também com tudo em
+  container). App mobile em 0%: é o maior risco agora.
+
 ## Visão geral em 26/10/2026
 
 - **Tempo:** 37 de 56 dias do projeto já passaram (66%). Faltam 6 dias para a

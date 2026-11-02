@@ -10,27 +10,17 @@ As colunas do quadro são as mesmas do Status do Product Backlog: A fazer, Em
 andamento, Em revisão e Concluído. Para o quadro mostrar as colunas vazias,
 desligar "Ocultar grupos vazios" nas opções da visão Kanban no Notion.
 
-Espelho atualizado em 29/10/2026.
+Espelho atualizado em 02/11/2026.
 
 ## A fazer
 
-- 5, 7, 8, 10, 11, 13, 16 a 19 e 21 a 25 (obrigatórios primeiro; ver a coluna Escopo
-  do `backlog.md`; 11, 13 e 16 viraram "se der tempo" em 26/10/2026; 25
-  entrou em 26/10/2026)
+- 5, 7, 8, 10, 11, 13, 16 a 19 e 22 a 24 (obrigatórios primeiro; ver a coluna Escopo
+  do `backlog.md`; 11, 13 e 16 viraram "se der tempo" em 26/10/2026)
 
 ## Em andamento
 
-Desde 26/10/2026: a API destes itens está pronta (`web/src/SkyCrew.Api`);
-faltam as telas do Web e o teste com o banco.
-
-- 4 - Login + autenticação MFA (Web)
-- 6 - Cadastro de aeronaves/voos/rotas
-- 9 - Tela de reservas (atendente reserva pelo Web)
-- 12 - Consulta de voos (Web, para funcionários)
-- 14 - Controle de funcionários com permissões pelos 7 perfis fixos
-- 15 - Dashboard simples: 4 números
-- 20 - Ambiente local em containers: banco e Mailpit rodando desde 28/10/2026;
-  faltam a API e o Web no compose
+- 25 - Verificações de segurança: parte Web feita e registrada em 02/11/2026
+  (`docs/10`, seção 5); faltam mobile (SEG-20 a 25) e DevOps (SEG-40 a 44)
 
 ## Em revisão
 
@@ -40,3 +30,9 @@ faltam as telas do Web e o teste com o banco.
   em 12/10/2026
 - 2 - Contrato de API Web ⇄ Mobile - concluído em 12/10/2026
 - 3 - Modelo de dados inicial - concluído em 12/10/2026
+- 4, 6, 9, 12, 14 e 15 - telas Web (login com MFA, cadastros, reservas,
+  consulta de voos, funcionários e dashboard) - concluídos e testados em
+  02/11/2026
+- 20 e 21 - Docker com os 4 serviços e pipeline mínimo
+  (`devops/ci-cd/pipeline.sh`) - concluídos em 02/11/2026 pelo Alexandre,
+  para o Vinícius focar no mobile

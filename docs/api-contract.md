@@ -266,6 +266,19 @@ que está acima:
 - **Dashboard:** `?inicio=` e `?fim=` no formato `AAAA-MM-DD` (dias de
   Brasília, período de até 1 ano). `voosDoDia` é sempre o dia de hoje.
 
+**Acréscimos de 02/11/2026** (telas do Web e bateria de testes). Nenhum
+quebra o app; Vinícius (3ª pessoa) precisa só conferir:
+
+- **Campos novos** em `GET /passageiros` e `GET /funcionarios` (e nos
+  `/{id}`): `usuarioId` e `statusConta` (`Pendente`, `Ativo` ou
+  `Bloqueado`). A tela de administração usa o `usuarioId` em
+  `PATCH /usuarios/{id}/status`.
+- **Própria conta:** `PATCH /funcionarios/{id}/ativo` na própria conta e
+  `PUT /funcionarios/{id}` mudando o próprio perfil respondem 409.
+- **Cabeçalhos de segurança** em toda resposta: `X-Content-Type-Options:
+  nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` e
+  `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`.
+
 ## Valores fixos
 
 Estes valores são textos exatos, iguais na API, no banco e nas telas.

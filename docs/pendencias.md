@@ -16,50 +16,39 @@ esses primeiro, mesmo estando no fim da lista.
 
 ## Em aberto
 
-### Próxima sessão (continuação de 29/10/2026) - Alexandre (2ª pessoa)
+### Próxima sessão (depois de 02/11/2026) - Alexandre (2ª pessoa)
 
-Pausa em 29/10/2026. Ao voltar, ler o `LOG.md` (entradas de 29/10) e esta
-lista. O detalhe de cada item feito está no `LOG.md`.
+Dia encerrado em 02/11/2026. Ao voltar, ler o `LOG.md` (entradas de 02/11)
+e esta lista.
 
-**Feito em 29/10:**
+**Feito em 02/11:** todas as telas obrigatórias do Web, testadas no navegador
+e com 84 conferências de segurança; Docker com os 4 serviços (`db`, `mail`,
+`api`, `web`) e pipeline mínimo (itens 20 e 21, assumidos do Vinícius);
+Notion e repo alinhados; commits enviados (push com liberação, `LOG.md`).
 
-- [x] Repositório remoto ligado (`origin`, privado) e primeiro envio.
-- [x] Docker destravado (reiniciar o PC resolveu o `WSLService`).
-- [x] API ligada no banco e teste de ponta a ponta manual, tudo passou
-      (item 10 abaixo). Criados pela API, fictícios: voos SKY-1007 e
-      SKY-1008 e o passageiro Bruno Teste Rocha (CPF 000.000.000-05).
-- [x] `mobile/GUIA-VINICIUS.md` (guia do Vinícius) e Vinícius convidado no
-      GitHub (aguardando aceite).
-- [x] Git sem Pull Request: commit direto na `main`, com guardrails
-      (`.githooks/` e `.claude/`), testados e enviados. Na cópia do
-      Alexandre os hooks estão ligados e a frente é `web`. Regras:
-      `CLAUDE.md`, seção "Git e guardrails".
-- [x] Notion alinhado (Cronograma: "2.2 - Ambiente local em containers" e
-      "3.2 - Testes integrados ponta a ponta" em "In progress").
+**Para ligar o ambiente:** só o Docker Desktop e `docker compose up -d` em
+`devops/docker` (a API e o Web agora sobem juntos, não precisa mais de
+`dotnet run`).
 
 **Continuar, nesta ordem:**
 
-- [ ] **Antes de começar:** ver o resultado da verificação dos guardrails
-      (aparece sozinho ao abrir o Claude) e ligar só o que a tarefa usa
-      (Docker Desktop, `docker compose up -d` em `devops/docker`, API com
-      `dotnet run`).
-- [ ] **Mandar para o Vinícius (3ª pessoa)** o link do
-      `mobile/GUIA-VINICIUS.md` e pedir que, depois de clonar, rode os 3
-      comandos da seção 10 do guia (ligar os guardrails e dizer a frente
-      `mobile`).
-- [ ] **Decidir** se o Claude escreve o teste de ponta a ponta como testes
-      automáticos (item 10, "Proposta em aberto").
-- [ ] **Começar o `SkyCrew.Web`** (Blazor WebAssembly) pelo login com MFA.
-      É o maior risco para a meta de 01/11. Antes, o Alexandre roda
-      `dotnet dev-certs https --trust` (sem isso o navegador recusa o
-      certificado da API).
-- [ ] **Opcional:** apagar a branch `docs/guia-vinicius` no GitHub (botão
-      "Delete branch" no PR #1, já juntado).
+- [ ] **Acompanhar o Vinícius (3ª pessoa) no mobile:** o Alexandre avisou
+      em 02/11 para ele ler a seção 0 do `mobile/GUIA-VINICIUS.md` e começar
+      o app (itens 5, 8, 7, 10 e 22). É o maior risco até 06/11.
 - [ ] **Combinar com o grupo** um prazo realista para o mobile dentro do
-      Buffer 1 (até 06/11), porque ele começou do zero em 29/10.
+      Buffer 1 (até 06/11).
+- [ ] **Relatório:** começar a montagem do documento final
+      (`final-document/`) e a Introdução (Cronograma 3.1 e 3.2, do Alexandre).
+- [ ] **Se der tempo, nesta ordem:** troca de senha (23), cadastro de
+      destinos (17), tripulação (18), despesas e dashboard financeiro (19),
+      cadastro de passageiro pelo Administrativo (13). Cada um precisa
+      primeiro da rota na API.
+- [ ] **Apagar a branch `docs/guia-vinicius`** no GitHub (ainda existe): o
+      Alexandre apaga pelo botão "Delete branch" no PR #1 (já juntado). O
+      guardrail não deixa o Claude apagar branch remota.
 
-Lembrete: a rodada completa de segurança (`docs/10`) é em 31/10, e a meta
-interna é 01/11.
+Lembrete: a meta interna de 01/11 passou. O Buffer 1 vai até 06/11 e a
+entrega oficial é em 14/11.
 
 ### Prioridade agora (26/10/2026)
 
