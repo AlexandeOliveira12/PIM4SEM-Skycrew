@@ -136,7 +136,7 @@ public static class ReservaMapper
 public static class PassageiroMapper
 {
     public static readonly Expression<Func<Passageiro, PassageiroDto>> Projecao =
-        p => new PassageiroDto(p.Id, p.Nome, p.NomeSocial, p.Cpf, p.Usuario.Email, p.Ativo);
+        p => new PassageiroDto(p.Id, p.Nome, p.NomeSocial, p.Cpf, p.Usuario.Email, p.Ativo, p.UsuarioId, p.Usuario.Status);
 
     private static readonly Func<Passageiro, PassageiroDto> converter = Projecao.Compile();
 
@@ -162,7 +162,7 @@ public static class PassageiroMapper
 public static class FuncionarioMapper
 {
     public static readonly Expression<Func<Funcionario, FuncionarioDto>> Projecao =
-        f => new FuncionarioDto(f.Id, f.Nome, f.Cargo, f.Matricula, f.Usuario.Email, f.Usuario.Perfil, f.Ativo);
+        f => new FuncionarioDto(f.Id, f.Nome, f.Cargo, f.Matricula, f.Usuario.Email, f.Usuario.Perfil, f.Ativo, f.UsuarioId, f.Usuario.Status);
 
     private static readonly Func<Funcionario, FuncionarioDto> converter = Projecao.Compile();
 

@@ -217,6 +217,31 @@ Todos podem adicionar itens.
 - Onde usamos: `tr_Reserva_Auditoria` (log sem usuário quando a mudança vem do trigger da RN-09), `docs/07`.
 - [ ] Validado
 
+**R55 - nginx**
+- NGINX. **nginx documentation**. [S. l.]: nginx.org, 2026. Disponível em: https://nginx.org/en/docs/. Acesso em: 2 nov. 2026.
+- Onde usamos: servidor das telas do Web no Docker (`devops/docker/Dockerfile.web` e `nginx-web.conf`), `docs/08`.
+- [ ] Validado
+
+**R56 - nginx security advisories**
+- NGINX. **nginx security advisories**. [S. l.]: nginx.org, 2026. Disponível em: https://nginx.org/en/security_advisories.html. Acesso em: 2 nov. 2026.
+- Onde usamos: escolha da versão 1.30 (estável e sem as falhas publicadas), `devops/docker/Dockerfile.web`, `docs/08`.
+- [ ] Validado
+
+**R57 - Imagens Docker do .NET**
+- MICROSOFT. **Containerize a .NET app**. [S. l.]: Microsoft Learn, 2026. Disponível em: https://learn.microsoft.com/pt-br/dotnet/core/docker/build-container. Acesso em: 2 nov. 2026.
+- Onde usamos: `devops/docker/Dockerfile.api` e `Dockerfile.web` (build em 2 estágios, usuário sem privilégio), `docs/08`.
+- [ ] Validado
+
+**R58 - HTTPS com ASP.NET Core no Docker**
+- MICROSOFT. **Hosting ASP.NET Core images with Docker over HTTPS**. [S. l.]: Microsoft Learn, 2026. Disponível em: https://learn.microsoft.com/pt-br/aspnet/core/security/docker-https. Acesso em: 2 nov. 2026.
+- Onde usamos: certificado de desenvolvimento montado na API e no Web (`devops/docker/certificado-exportar.sh`), `docs/08`.
+- [ ] Validado
+
+**R59 - OWASP HTTP Headers Cheat Sheet**
+- OWASP FOUNDATION. **HTTP Security Response Headers Cheat Sheet**. [S. l.]: OWASP, 2026. Disponível em: https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html. Acesso em: 2 nov. 2026.
+- Onde usamos: cabeçalhos de segurança da API (`Program.cs`) e do Web (`nginx-web.conf`), `docs/10`.
+- [ ] Validado
+
 ## 5. Tecnologias - Mobile
 
 **R29 - Flutter**

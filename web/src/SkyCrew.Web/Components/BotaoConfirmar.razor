@@ -1,0 +1,30 @@
+@* Botão de ação importante (cancelar, desativar, bloquear) em 2 cliques:
+   o primeiro pergunta, o segundo confirma. Sem janela do navegador (confirm). *@
+@if (!perguntando)
+{
+    <button type="button" class="@Classe" disabled="@Desabilitado" @onclick="() => perguntando = true">@Texto</button>
+}
+else
+{
+    <span class="confirmar" role="group" aria-label="Confirmar: @Texto">
+        <span>@Pergunta</span>
+        <button type="button" class="botao-perigo" disabled="@Desabilitado" @onclick="ConfirmarAsync">Sim</button>
+        <button type="button" class="botao-secundario" @onclick="() => perguntando = false">Não</button>
+    </span>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Texto { get; set; } = "";
+    [Parameter] public string Pergunta { get; set; } = "Tem certeza?";
+    [Parameter] public string Classe { get; set; } = "botao-secundario";
+    [Parameter] public bool Desabilitado { get; set; }
+    [Parameter] public EventCallback AoConfirmar { get; set; }
+
+    private bool perguntando;
+
+    private async Task ConfirmarAsync()
+    {
+        perguntando = false;
+        await AoConfirmar.InvokeAsync();
+    }
+}

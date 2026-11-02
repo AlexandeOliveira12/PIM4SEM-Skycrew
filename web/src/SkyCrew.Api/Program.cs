@@ -138,6 +138,19 @@ builder.Services.AddOpenApi();
 var app = builder.Build();
 
 app.UsarTratamentoDeErros();
+
+// Cabeçalhos de segurança (bateria de testes de 02/11/2026). A API só devolve
+// JSON: nada pode ser aberto dentro de outro site (clickjacking), o navegador não
+// "adivinha" o tipo do conteúdo e nenhum endereço vaza para outro site.
+app.Use(async (contexto, proximo) =>
+{
+    var cabecalhos = contexto.Response.Headers;
+    cabecalhos["X-Content-Type-Options"] = "nosniff";
+    cabecalhos["X-Frame-Options"] = "DENY";
+    cabecalhos["Referrer-Policy"] = "no-referrer";
+    cabecalhos["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'";
+    await proximo();
+});
 if (!app.Environment.IsDevelopment())
     app.UseHsts();
 app.UseHttpsRedirection();

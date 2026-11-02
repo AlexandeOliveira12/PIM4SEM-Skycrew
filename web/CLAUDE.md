@@ -31,8 +31,16 @@ para os requisitos detalhados desta frente.
 - **27/10/2026:** código ajustado aos padrões da disciplina PANET (entidades
   com `private set` e construtor que valida, mapeadores, `IReadOnlyList`,
   projeção com `AsNoTracking`). Tabela em `src/README.md`, seção "Padrões de código".
-- **Web (Blazor) ainda não começou:** próximo passo é criar
-  `src/SkyCrew.Web` e a tela de login com MFA.
+- **29/10/2026:** API testada com o banco de verdade, tudo passou.
+- **02/11/2026: Web começado** em `src/SkyCrew.Web` (Blazor WebAssembly,
+  `https://localhost:5002`): login com MFA, renovação do login, Sair e
+  início com os 4 números do dashboard. Como está montado:
+  `src/README.md`, seção "Como o Web (Blazor) está montado".
+- **02/11/2026 (tarde): todas as telas obrigatórias prontas** (voos,
+  reservas, passageiros, aeronaves, rotas, funcionários, administração e
+  primeiro acesso) e testadas no navegador e pela API. Resultados em
+  `../docs/10-seguranca.md`, seção 5. Falta: cabeçalhos de segurança do Web
+  no servidor do Docker (Vinícius) e as telas "se der tempo".
 
 ## Dependências
 

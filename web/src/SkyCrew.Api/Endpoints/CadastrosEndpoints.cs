@@ -116,12 +116,12 @@ public static class CadastrosEndpoints
         }).Validar<FuncionarioRequest>().Perfis(Administrativo, Administrador);
 
         g.MapPut("/{id:int}", async (int id, FuncionarioAlterarRequest dados, FuncionarioService s, ClaimsPrincipal usuario)
-                => Results.Ok(await s.AlterarAsync(id, dados, usuario.Perfil())))
+                => Results.Ok(await s.AlterarAsync(id, dados, usuario.Perfil(), usuario.Id())))
             .Validar<FuncionarioAlterarRequest>().Perfis(Administrativo, Administrador);
 
         g.MapPatch("/{id:int}/ativo", async (int id, AtivoRequest dados, FuncionarioService s, ClaimsPrincipal usuario) =>
         {
-            await s.AlterarAtivoAsync(id, dados.Ativo!.Value, usuario.Perfil());
+            await s.AlterarAtivoAsync(id, dados.Ativo!.Value, usuario.Perfil(), usuario.Id());
             return Results.NoContent();
         }).Validar<AtivoRequest>().Perfis(Administrativo, Administrador);
     }

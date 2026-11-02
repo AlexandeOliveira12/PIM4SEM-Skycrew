@@ -179,11 +179,16 @@ public sealed class FuncionarioService(
         return funcionario.ParaDto();
     }
 
-    public async Task<FuncionarioDto> AlterarAsync(int id, FuncionarioAlterarRequest dados, string perfilDeQuemFaz)
+    public async Task<FuncionarioDto> AlterarAsync(int id, FuncionarioAlterarRequest dados, string perfilDeQuemFaz, int idDeQuemFaz)
     {
         var funcionario = await BuscarParaAlterar(id);
         ConferirPerfilAdministrador(funcionario.Usuario.Perfil, perfilDeQuemFaz);   // perfil atual
         ConferirPerfilAdministrador(dados.Perfil!, perfilDeQuemFaz);                // perfil novo
+
+        // Ninguém muda o próprio perfil: o único Administrador poderia se rebaixar
+        // e o sistema ficaria sem quem administre (achado em 02/11/2026).
+        if (funcionario.UsuarioId == idDeQuemFaz && funcionario.Usuario.Perfil != dados.Perfil)
+            throw ErroApi.Conflito("Você não pode mudar o perfil da sua própria conta.");
 
         if (await funcionarios.MatriculaExisteAsync(dados.Matricula!.Trim(), exceto: id))
             throw ErroApi.Conflito("Matrícula já cadastrada.");
@@ -200,10 +205,15 @@ public sealed class FuncionarioService(
         return funcionario.ParaDto();
     }
 
-    public async Task AlterarAtivoAsync(int id, bool ativo, string perfilDeQuemFaz)
+    public async Task AlterarAtivoAsync(int id, bool ativo, string perfilDeQuemFaz, int idDeQuemFaz)
     {
         var funcionario = await BuscarParaAlterar(id);
         ConferirPerfilAdministrador(funcionario.Usuario.Perfil, perfilDeQuemFaz);
+
+        // Igual ao PATCH /usuarios/{id}/status: ninguém desativa a própria conta
+        // (sem isso, o único Administrador podia se trancar fora; achado em 02/11/2026).
+        if (funcionario.UsuarioId == idDeQuemFaz)
+            throw ErroApi.Conflito("Você não pode desativar ou reativar a sua própria conta.");
 
         funcionario.AlterarAtivo(ativo);
         await funcionarios.SalvarAsync();

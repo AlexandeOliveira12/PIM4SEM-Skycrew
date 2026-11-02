@@ -1,0 +1,14 @@
+@* Mensagens da tela. role="alert"/"status" fazem o leitor de tela anunciar (acessibilidade). *@
+@if (!string.IsNullOrEmpty(Erro))
+{
+    <p class="alerta alerta-erro" role="alert">@Erro</p>
+}
+@if (!string.IsNullOrEmpty(Sucesso))
+{
+    <p class="alerta alerta-ok" role="status">@Sucesso</p>
+}
+
+@code {
+    [Parameter] public string? Erro { get; set; }
+    [Parameter] public string? Sucesso { get; set; }
+}

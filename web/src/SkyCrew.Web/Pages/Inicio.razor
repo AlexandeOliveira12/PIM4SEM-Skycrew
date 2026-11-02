@@ -1,0 +1,18 @@
+@* Tela inicial depois do login. Quem tem acesso ao dashboard vê os 4 números (item 15). *@
+@page "/"
+@attribute [Authorize]
+
+<PageTitle>Início - SkyCrew</PageTitle>
+
+<AuthorizeView>
+    <h1 tabindex="-1">Olá, @context.User.Identity?.Name</h1>
+</AuthorizeView>
+
+<AuthorizeView Roles="@Perfis.Dashboard">
+    <Authorized>
+        <PainelIndicadores />
+    </Authorized>
+    <NotAuthorized>
+        <p>Use o menu acima para acessar as telas do seu perfil.</p>
+    </NotAuthorized>
+</AuthorizeView>

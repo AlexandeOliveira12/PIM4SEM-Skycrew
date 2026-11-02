@@ -1,0 +1,160 @@
+@* Login com MFA (item 4, ADR-0003): passo 1 e-mail e senha, passo 2 o código do e-mail. *@
+@page "/login"
+@layout LayoutSimples
+@inject AuthApi Auth
+@inject EstadoAutenticacao Estado
+@inject NavigationManager Nav
+
+<PageTitle>Entrar - SkyCrew</PageTitle>
+
+<section class="cartao cartao-login" aria-labelledby="titulo-login">
+    <h1 id="titulo-login" tabindex="-1">Entrar no SkyCrew</h1>
+
+    @if (passo == Passo.Senha)
+    {
+        <EditForm Model="login" OnValidSubmit="EnviarSenhaAsync" FormName="login">
+            <DataAnnotationsValidator />
+
+            <label for="email">E-mail</label>
+            <InputText id="email" type="email" @bind-Value="login.Email" autocomplete="username" />
+            <ValidationMessage For="() => login.Email" />
+
+            <label for="senha">Senha</label>
+            <InputText id="senha" type="password" @bind-Value="login.Senha" autocomplete="current-password" />
+            <ValidationMessage For="() => login.Senha" />
+
+            <button type="submit" class="botao" disabled="@enviando">Continuar</button>
+        </EditForm>
+        <p class="dica centro">Funcionário novo? <a href="primeiro-acesso">Crie sua senha (primeiro acesso)</a></p>
+    }
+    else
+    {
+        <p>Enviamos um código de 8 caracteres para o seu e-mail. Ele vale 10 minutos.</p>
+
+        <EditForm Model="codigo" OnValidSubmit="EnviarCodigoAsync" FormName="codigo">
+            <DataAnnotationsValidator />
+
+            <label for="codigo">Código</label>
+            <InputText id="codigo" class="campo-codigo" @bind-Value="codigo.Codigo"
+                       autocomplete="one-time-code" maxlength="8" spellcheck="false" />
+            <ValidationMessage For="() => codigo.Codigo" />
+
+            <button type="submit" class="botao" disabled="@enviando">Entrar</button>
+        </EditForm>
+
+        <div class="acoes">
+            <button type="button" class="botao-link" @onclick="ReenviarAsync" disabled="@enviando">Reenviar código</button>
+            <button type="button" class="botao-link" @onclick="Voltar" disabled="@enviando">Voltar</button>
+        </div>
+    }
+
+    @if (erro is not null)
+    {
+        <p class="alerta alerta-erro" role="alert">@erro</p>
+    }
+    @if (aviso is not null)
+    {
+        <p class="alerta alerta-ok" role="status">@aviso</p>
+    }
+</section>
+
+@code {
+    private enum Passo { Senha, Codigo }
+
+    [SupplyParameterFromQuery(Name = "voltar")]
+    private string? VoltarPara { get; set; }
+
+    private Passo passo = Passo.Senha;
+    private readonly LoginFormulario login = new();
+    private readonly CodigoFormulario codigo = new();
+    private bool enviando;
+    private string? erro;
+    private string? aviso;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Já logado: vai direto para o início.
+        var estado = await Estado.GetAuthenticationStateAsync();
+        if (estado.User.Identity?.IsAuthenticated == true)
+            IrParaDestino();
+    }
+
+    private Task EnviarSenhaAsync() => ExecutarAsync(async () =>
+    {
+        await Auth.LoginAsync(login.Email.Trim(), login.Senha);
+        login.Senha = "";   // não deixa a senha na memória da tela
+        passo = Passo.Codigo;
+    });
+
+    private Task EnviarCodigoAsync() => ExecutarAsync(async () =>
+    {
+        var usuario = await Auth.ConfirmarMfaAsync(codigo.Codigo.Trim().ToUpperInvariant());
+
+        // O Web é só para funcionários; o passageiro usa o app.
+        if (usuario.Perfil == Perfis.Passageiro)
+        {
+            await Auth.SairAsync();
+            Recomecar();
+            erro = "O acesso de passageiros é pelo app SkyCrew.";
+            return;
+        }
+
+        await Estado.EntrarAsync(usuario);
+        IrParaDestino();
+    });
+
+    private Task ReenviarAsync() => ExecutarAsync(async () =>
+    {
+        await Auth.ReenviarCodigoAsync();
+        aviso = "Enviamos um novo código para o seu e-mail.";
+    });
+
+    private void Voltar()
+    {
+        Recomecar();
+        erro = null;
+        aviso = null;
+    }
+
+    private void Recomecar()
+    {
+        passo = Passo.Senha;
+        codigo.Codigo = "";
+        login.Senha = "";
+    }
+
+    /// <summary>Roda a ação mostrando a mensagem da API em caso de erro.</summary>
+    private async Task ExecutarAsync(Func<Task> acao)
+    {
+        enviando = true;
+        erro = null;
+        aviso = null;
+        try
+        {
+            await acao();
+        }
+        catch (FalhaApi falha)
+        {
+            erro = falha.Message;
+        }
+        catch (HttpRequestException)
+        {
+            erro = FalhaApi.SemConexao;
+        }
+        finally
+        {
+            enviando = false;
+        }
+    }
+
+    /// <summary>Volta para a página pedida antes do login, só se for deste site.</summary>
+    private void IrParaDestino()
+    {
+        var destino = VoltarPara;
+        var seguro = !string.IsNullOrEmpty(destino)
+            && Uri.TryCreate(destino, UriKind.Relative, out _)
+            && !destino.StartsWith('/') && !destino.StartsWith('\\')
+            && !destino.StartsWith("login", StringComparison.OrdinalIgnoreCase);
+        Nav.NavigateTo(seguro ? destino! : "", replace: true);
+    }
+}

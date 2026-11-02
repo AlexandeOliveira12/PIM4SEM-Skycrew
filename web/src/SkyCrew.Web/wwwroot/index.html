@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkyCrew</title>
+    <base href="/" />
+    <link rel="preload" id="webassembly" />
+    <link rel="stylesheet" href="css/app.css" />
+    <script type="importmap"></script>
+</head>
+
+<body>
+    <div id="app">
+        <svg class="loading-progress" aria-hidden="true">
+            <circle r="40%" cx="50%" cy="50%" />
+            <circle r="40%" cx="50%" cy="50%" />
+        </svg>
+        <div class="loading-progress-text" role="status">Carregando o SkyCrew...</div>
+        <footer class="rodape">Sistema acadêmico (PIM IV - UNIP). Todos os dados são fictícios.</footer>
+    </div>
+
+    <div id="blazor-error-ui" role="alert">
+        Ocorreu um erro inesperado.
+        <a href="." class="reload">Recarregar</a>
+        <button type="button" class="dismiss" aria-label="Fechar">×</button>
+    </div>
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+</body>
+
+</html>

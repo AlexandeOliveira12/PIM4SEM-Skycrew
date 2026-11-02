@@ -1,0 +1,86 @@
+@* Busca de passageiros (Ate, Adm, TI). O cadastro pelo Administrativo é "se der tempo"
+   (item 13): até lá, o passageiro se cadastra pelo app e aqui só se busca.
+   Mostra o nome social quando houver (RN-20); sem campos de raça, etnia ou religião (RN-21). *@
+@page "/passageiros"
+@attribute [Authorize(Roles = Perfis.VerPassageiros)]
+@inherits TelaBase
+@inject PassageirosApi Api
+
+<PageTitle>Passageiros - SkyCrew</PageTitle>
+
+<h1 tabindex="-1">Passageiros</h1>
+
+<form class="filtros cartao" @onsubmit="BuscarAsync" @onsubmit:preventDefault aria-label="Busca de passageiros">
+    <div class="grade-form">
+        <div>
+            <label for="f-cpf">CPF</label>
+            <input id="f-cpf" @bind="cpf" maxlength="14" inputmode="numeric" placeholder="ex: 000.000.000-01" />
+        </div>
+        <div>
+            <label for="f-nome">Nome</label>
+            <input id="f-nome" @bind="nome" maxlength="150" placeholder="ex: Ana" />
+        </div>
+    </div>
+    <div class="acoes-form">
+        <button type="submit" class="botao botao-auto" disabled="@Ocupado">Buscar</button>
+    </div>
+</form>
+
+<Alertas Erro="@Erro" Sucesso="@Sucesso" />
+
+@if (lista is null)
+{
+    <p class="carregando">Carregando...</p>
+}
+else if (lista.Count == 0)
+{
+    <p>Nenhum passageiro encontrado.</p>
+}
+else
+{
+    <div class="tabela-rolagem">
+        <table class="tabela">
+            <caption>Passageiros (dados fictícios)</caption>
+            <thead>
+                <tr><th scope="col">Nome</th><th scope="col">CPF</th><th scope="col">E-mail</th><th scope="col">Conta</th><th scope="col">Ações</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var p in lista)
+                {
+                    <tr>
+                        <td>
+                            @(p.NomeSocial ?? p.Nome)
+                            @if (p.NomeSocial is not null)
+                            {
+                                <small class="dica">(nome civil: @p.Nome)</small>
+                            }
+                        </td>
+                        <td>@Formatos.Cpf(p.Cpf)</td>
+                        <td>@p.Email</td>
+                        <td><Etiqueta Status="@p.StatusConta" /></td>
+                        <td class="acoes-linha">
+                            <a href="@($"reservas?passageiroId={p.Id}")">Reservas</a>
+                            <AuthorizeView Roles="@Perfis.FazerReserva" Context="_">
+                                <a href="@($"reservas/nova?passageiroId={p.Id}")">Nova reserva</a>
+                            </AuthorizeView>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private string? cpf, nome;
+    private IReadOnlyList<PassageiroDto>? lista;
+
+    protected override Task OnInitializedAsync() => BuscarAsync();
+
+    private async Task BuscarAsync()
+    {
+        IReadOnlyList<PassageiroDto>? r = null;
+        await ExecutarAsync(async () => r = await Api.BuscarAsync(cpf, nome));
+        lista = r ?? [];
+    }
+}

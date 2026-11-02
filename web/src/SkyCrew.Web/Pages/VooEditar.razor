@@ -1,0 +1,115 @@
+@* Cadastro e edição de voo (backlog item 6). Só Ope e TI.
+   A API recusa (409) aeronave ocupada no horário (RN-03), mesmo número no mesmo
+   horário e edição de voo Concluído ou Cancelado. Horários digitados em Brasília. *@
+@page "/voos/novo"
+@page "/voos/{Id:int}/editar"
+@attribute [Authorize(Roles = Perfis.EditarOperacao)]
+@inherits TelaBase
+@inject VoosApi Voos
+@inject RotasApi Rotas
+@inject AeronavesApi Aeronaves
+@inject NavigationManager Nav
+
+<PageTitle>@(Id is null ? "Novo voo" : "Editar voo") - SkyCrew</PageTitle>
+
+<p><a href="@(Id is null ? "voos" : $"voos/{Id}")">&larr; Voltar</a></p>
+<h1 tabindex="-1">@(Id is null ? "Novo voo" : $"Editar voo {numeroOriginal}")</h1>
+
+<Alertas Erro="@Erro" Sucesso="@Sucesso" />
+
+@if (carregando)
+{
+    <p class="carregando">Carregando...</p>
+}
+else
+{
+    <section class="cartao">
+        <EditForm Model="form" OnValidSubmit="SalvarAsync" FormName="voo">
+            <DataAnnotationsValidator />
+            <div class="grade-form">
+                <div>
+                    <label for="numero">Número do voo</label>
+                    <InputText id="numero" @bind-Value="form.Numero" maxlength="10" placeholder="ex: SKY-1009" />
+                    <ValidationMessage For="() => form.Numero" />
+                </div>
+                <div>
+                    <label for="rota">Rota</label>
+                    <InputSelect id="rota" @bind-Value="form.RotaId">
+                        <option value="">Escolha...</option>
+                        @foreach (var r in rotas)
+                        {
+                            <option value="@r.Id">@r.CidadeOrigem - @r.CidadeDestino (@Formatos.Dinheiro(r.PrecoBase))</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => form.RotaId" />
+                </div>
+                <div>
+                    <label for="aeronave">Aeronave</label>
+                    <InputSelect id="aeronave" @bind-Value="form.AeronaveId">
+                        <option value="">Escolha...</option>
+                        @foreach (var a in aeronaves)
+                        {
+                            <option value="@a.Id">@a.Prefixo - @a.Modelo (@a.Capacidade lugares)</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => form.AeronaveId" />
+                </div>
+                <div>
+                    <label for="partida">Partida (horário de Brasília)</label>
+                    <InputDate id="partida" Type="InputDateType.DateTimeLocal" @bind-Value="form.Partida" />
+                    <ValidationMessage For="() => form.Partida" />
+                </div>
+                <div>
+                    <label for="chegada">Chegada (horário de Brasília)</label>
+                    <InputDate id="chegada" Type="InputDateType.DateTimeLocal" @bind-Value="form.Chegada" />
+                    <ValidationMessage For="() => form.Chegada" />
+                </div>
+            </div>
+            <div class="acoes-form">
+                <button type="submit" class="botao botao-auto" disabled="@Ocupado">Salvar</button>
+            </div>
+        </EditForm>
+    </section>
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+
+    private readonly VooFormulario form = new();
+    private IReadOnlyList<RotaDto> rotas = [];
+    private IReadOnlyList<AeronaveDto> aeronaves = [];
+    private string numeroOriginal = "";
+    private bool carregando = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ExecutarAsync(async () =>
+        {
+            rotas = await Rotas.ListarAsync();
+            aeronaves = await Aeronaves.ListarAsync();
+
+            if (Id is not null)
+            {
+                var voo = await Voos.ObterAsync(Id.Value);
+                numeroOriginal = voo.Numero;
+                form.Numero = voo.Numero;
+                form.RotaId = voo.Rota.Id;
+                form.AeronaveId = voo.Aeronave.Id;
+                form.Partida = Formatos.ParaBrasilia(voo.Partida);
+                form.Chegada = Formatos.ParaBrasilia(voo.Chegada);
+            }
+        });
+        carregando = false;
+    }
+
+    private async Task SalvarAsync()
+    {
+        VooDetalheDto? salvo = null;
+        var ok = await ExecutarAsync(async () =>
+        {
+            salvo = Id is null ? await Voos.CriarAsync(form) : await Voos.AlterarAsync(Id.Value, form);
+        });
+        if (ok && salvo is not null)
+            Nav.NavigateTo($"voos/{salvo.Id}?salvo=1");
+    }
+}

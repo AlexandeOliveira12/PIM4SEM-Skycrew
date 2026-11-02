@@ -1,0 +1,124 @@
+@* Reservas (backlog item 9). Vê: Ate, Ope, Adm, Fin, Dir, TI. Cria e cancela: Ate, TI.
+   O atendente pode cancelar até a partida (RN-08); a API devolve 409 se não pode. *@
+@page "/reservas"
+@attribute [Authorize(Roles = Perfis.VerReservas)]
+@inherits TelaBase
+@inject ReservasApi Api
+
+<PageTitle>Reservas - SkyCrew</PageTitle>
+
+<div class="titulo-tela">
+    <h1 tabindex="-1">Reservas</h1>
+    <AuthorizeView Roles="@Perfis.FazerReserva">
+        <a class="botao botao-auto" href="reservas/nova">Nova reserva</a>
+    </AuthorizeView>
+</div>
+
+<form class="filtros cartao" @onsubmit="() => CarregarAsync(1)" @onsubmit:preventDefault aria-label="Filtros das reservas">
+    <div class="grade-form">
+        <div>
+            <label for="f-status">Status</label>
+            <select id="f-status" @bind="status">
+                <option value="">Todos</option>
+                @foreach (var s in StatusReserva.Todos)
+                {
+                    <option value="@s">@s</option>
+                }
+            </select>
+        </div>
+        @if (PassageiroId is not null || VooId is not null)
+        {
+            <div class="filtro-ativo">
+                <span>
+                    Filtrando por @(PassageiroId is not null ? "passageiro" : "voo").
+                    <a href="reservas">Ver todas</a>
+                </span>
+            </div>
+        }
+    </div>
+    <div class="acoes-form">
+        <button type="submit" class="botao botao-auto" disabled="@Ocupado">Filtrar</button>
+    </div>
+</form>
+
+<Alertas Erro="@Erro" Sucesso="@Sucesso" />
+
+@if (resultado is null)
+{
+    <p class="carregando">Carregando...</p>
+}
+else if (resultado.Itens.Count == 0)
+{
+    <p>Nenhuma reserva encontrada.</p>
+}
+else
+{
+    <div class="tabela-rolagem">
+        <table class="tabela">
+            <caption>Reservas, horário de Brasília (dados fictícios)</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Nº</th><th scope="col">Voo</th><th scope="col">Trecho</th><th scope="col">Partida</th>
+                    <th scope="col">Passageiro</th><th scope="col">Valor</th><th scope="col">Pagamento</th>
+                    <th scope="col">Status</th><th scope="col">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in resultado.Itens)
+                {
+                    <tr>
+                        <td>@r.Id</td>
+                        <td><a href="@($"voos/{r.VooId}")">@r.NumeroVoo</a></td>
+                        <td>@r.Origem - @r.Destino</td>
+                        <td>@Formatos.DataHora(r.Partida)</td>
+                        <td>@r.NomePassageiro</td>
+                        <td>@Formatos.Dinheiro(r.Valor)</td>
+                        <td>@r.FormaPagamento</td>
+                        <td>
+                            <Etiqueta Status="@r.Status" />
+                            @if (r.CanceladaEm is not null)
+                            {
+                                <small class="dica">em @Formatos.DataHora(r.CanceladaEm)</small>
+                            }
+                        </td>
+                        <td class="acoes-linha">
+                            @if (r.Status == StatusReserva.Confirmada && r.Partida > DateTime.UtcNow)
+                            {
+                                <AuthorizeView Roles="@Perfis.FazerReserva" Context="_">
+                                    <BotaoConfirmar Texto="Cancelar" Pergunta="@($"Cancelar a reserva {r.Id}?")"
+                                                    Desabilitado="@Ocupado" AoConfirmar="() => CancelarAsync(r)" />
+                                </AuthorizeView>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <Paginador Pagina="@resultado.Pagina" TotalPaginas="@resultado.TotalPaginas" Total="@resultado.Total" AoMudar="CarregarAsync" />
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "passageiroId")] private int? PassageiroId { get; set; }
+    [SupplyParameterFromQuery(Name = "vooId")] private int? VooId { get; set; }
+
+    private string? status;
+    private Paginado<ReservaDto>? resultado;
+
+    protected override Task OnParametersSetAsync() => CarregarAsync(1);
+
+    private async Task CarregarAsync(int pagina)
+    {
+        var filtroStatus = string.IsNullOrEmpty(status) ? null : status;
+        Paginado<ReservaDto>? r = null;
+        await RecarregarMantendoMensagemAsync(() =>
+            ExecutarAsync(async () => r = await Api.ListarAsync(VooId, PassageiroId, filtroStatus, pagina)));
+        resultado = r ?? new Paginado<ReservaDto>([], 1, 20, 0);
+    }
+
+    private async Task CancelarAsync(ReservaDto r)
+    {
+        if (await ExecutarAsync(() => Api.CancelarAsync(r.Id), $"Reserva {r.Id} cancelada. A vaga voltou para o voo."))
+            await CarregarAsync(resultado?.Pagina ?? 1);
+    }
+}

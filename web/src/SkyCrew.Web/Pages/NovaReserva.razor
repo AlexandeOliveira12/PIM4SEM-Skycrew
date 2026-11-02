@@ -1,0 +1,227 @@
+@* Nova reserva pelo atendente (backlog item 9), em 3 passos: passageiro, voo e pagamento.
+   A API decide: voo lotado, fechado ou reserva repetida dão 409 (RN-04 a RN-06).
+   O valor é o preço base da rota no momento da reserva (RN-07). Pagamento fictício. *@
+@page "/reservas/nova"
+@attribute [Authorize(Roles = Perfis.FazerReserva)]
+@inherits TelaBase
+@inject PassageirosApi Passageiros
+@inject VoosApi Voos
+@inject ReservasApi Reservas
+
+<PageTitle>Nova reserva - SkyCrew</PageTitle>
+
+<p><a href="reservas">&larr; Voltar para as reservas</a></p>
+<h1 tabindex="-1">Nova reserva</h1>
+
+<Alertas Erro="@Erro" Sucesso="@Sucesso" />
+
+@if (criada is not null)
+{
+    <section class="cartao" aria-labelledby="titulo-criada">
+        <h2 id="titulo-criada">Reserva @criada.Id confirmada</h2>
+        <p>@criada.NomePassageiro, voo @criada.NumeroVoo (@criada.Origem - @criada.Destino), partida @Formatos.DataHora(criada.Partida).</p>
+        <p>Valor: @Formatos.Dinheiro(criada.Valor) (fictício), @criada.FormaPagamento.</p>
+        <div class="acoes-form">
+            <button type="button" class="botao botao-auto" @onclick="Recomecar">Fazer outra reserva</button>
+            <a class="botao-secundario botao-link-caixa" href="reservas">Ver reservas</a>
+        </div>
+    </section>
+}
+else
+{
+    @* ---------- Passo 1: passageiro *@
+    <section class="cartao passo" aria-labelledby="passo1">
+        <h2 id="passo1">1. Passageiro</h2>
+        @if (passageiro is not null)
+        {
+            <p class="escolhido">
+                <strong>@NomeDe(passageiro)</strong> - CPF @Formatos.Cpf(passageiro.Cpf)
+                <button type="button" class="botao-link" @onclick="() => passageiro = null">Trocar</button>
+            </p>
+        }
+        else
+        {
+            <form class="linha-form" @onsubmit="BuscarPassageirosAsync" @onsubmit:preventDefault>
+                <label for="busca-passageiro">CPF ou nome</label>
+                <input id="busca-passageiro" @bind="buscaPassageiro" maxlength="150" placeholder="ex: 000.000.000-01 ou Ana" />
+                <button type="submit" class="botao botao-auto" disabled="@Ocupado">Buscar</button>
+            </form>
+            @if (passageirosEncontrados is not null)
+            {
+                @if (passageirosEncontrados.Count == 0)
+                {
+                    <p>Nenhum passageiro encontrado. O passageiro se cadastra pelo app.</p>
+                }
+                else
+                {
+                    <ul class="lista-escolha">
+                        @foreach (var p in passageirosEncontrados)
+                        {
+                            <li>
+                                <span>@NomeDe(p) - CPF @Formatos.Cpf(p.Cpf)</span>
+                                <button type="button" class="botao-secundario" @onclick="() => passageiro = p">Escolher</button>
+                            </li>
+                        }
+                    </ul>
+                }
+            }
+        }
+    </section>
+
+    @* ---------- Passo 2: voo *@
+    <section class="cartao passo" aria-labelledby="passo2">
+        <h2 id="passo2">2. Voo</h2>
+        @if (voo is not null)
+        {
+            <p class="escolhido">
+                <strong>@voo.Numero</strong> - @voo.Rota.CidadeOrigem - @voo.Rota.CidadeDestino,
+                partida @Formatos.DataHora(voo.Partida), @voo.LugaresDisponiveis lugares livres
+                <button type="button" class="botao-link" @onclick="() => voo = null">Trocar</button>
+            </p>
+        }
+        else
+        {
+            <form class="grade-form" @onsubmit="BuscarVoosAsync" @onsubmit:preventDefault>
+                <div>
+                    <label for="v-origem">Origem</label>
+                    <input id="v-origem" @bind="origem" maxlength="100" placeholder="ex: São Paulo" />
+                </div>
+                <div>
+                    <label for="v-destino">Destino</label>
+                    <input id="v-destino" @bind="destino" maxlength="100" placeholder="ex: Curitiba" />
+                </div>
+                <div>
+                    <label for="v-data">Data</label>
+                    <InputDate id="v-data" @bind-Value="data" />
+                </div>
+                <div class="alinhar-fim">
+                    <button type="submit" class="botao botao-auto" disabled="@Ocupado">Buscar voos</button>
+                </div>
+            </form>
+            @if (voosEncontrados is not null)
+            {
+                var abertos = voosEncontrados.Where(v => StatusVoo.Aberto(v.Status) && v.Partida > DateTime.UtcNow).ToList();
+                @if (abertos.Count == 0)
+                {
+                    <p>Nenhum voo aberto para reserva com esses filtros.</p>
+                }
+                else
+                {
+                    <ul class="lista-escolha">
+                        @foreach (var v in abertos)
+                        {
+                            <li>
+                                <span>@v.Numero - @v.Origem - @v.Destino, @Formatos.DataHora(v.Partida) - <Etiqueta Status="@v.Status" /> - @v.LugaresDisponiveis livres</span>
+                                <button type="button" class="botao-secundario" disabled="@(Ocupado || v.LugaresDisponiveis == 0)" @onclick="() => EscolherVooAsync(v.Id)">
+                                    @(v.LugaresDisponiveis == 0 ? "Lotado" : "Escolher")
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                }
+            }
+        }
+    </section>
+
+    @* ---------- Passo 3: pagamento e confirmação *@
+    <section class="cartao passo" aria-labelledby="passo3">
+        <h2 id="passo3">3. Pagamento e confirmação</h2>
+        @if (passageiro is null || voo is null)
+        {
+            <p class="dica">Escolha o passageiro e o voo primeiro.</p>
+        }
+        else
+        {
+            <EditForm Model="form" OnValidSubmit="ConfirmarAsync" FormName="reserva">
+                <DataAnnotationsValidator />
+                <fieldset>
+                    <legend>Forma de pagamento (fictícia)</legend>
+                    <InputRadioGroup @bind-Value="form.FormaPagamento">
+                        @foreach (var f in FormasPagamento.Todas)
+                        {
+                            <label class="radio"><InputRadio Value="@f" /> @f</label>
+                        }
+                    </InputRadioGroup>
+                    <ValidationMessage For="() => form.FormaPagamento" />
+                </fieldset>
+                <p>Valor: <strong>@Formatos.Dinheiro(voo.Rota.PrecoBase)</strong> (fictício, preço base da rota).</p>
+                <button type="submit" class="botao botao-auto" disabled="@Ocupado">Confirmar reserva</button>
+            </EditForm>
+        }
+    </section>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "vooId")] private int? VooId { get; set; }
+    [SupplyParameterFromQuery(Name = "passageiroId")] private int? PassageiroId { get; set; }
+
+    private string? buscaPassageiro;
+    private IReadOnlyList<PassageiroDto>? passageirosEncontrados;
+    private PassageiroDto? passageiro;
+
+    private string? origem, destino;
+    private DateOnly? data;
+    private IReadOnlyList<VooResumoDto>? voosEncontrados;
+    private VooDetalheDto? voo;
+
+    private ReservaFormulario form = new();
+    private ReservaDto? criada;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Vindo do detalhe do voo ou da busca de passageiros, já começa com a escolha feita.
+        if (VooId is not null)
+            await EscolherVooAsync(VooId.Value);
+        if (PassageiroId is not null)
+            await ExecutarAsync(async () =>
+            {
+                var todos = await Passageiros.BuscarAsync(null, null);
+                passageiro = todos.FirstOrDefault(p => p.Id == PassageiroId);
+            });
+    }
+
+    private static string NomeDe(PassageiroDto p) => p.NomeSocial ?? p.Nome;   // RN-20
+
+    private async Task BuscarPassageirosAsync()
+    {
+        var texto = buscaPassageiro?.Trim() ?? "";
+        var pareceCpf = texto.Length > 0 && texto.All(c => char.IsDigit(c) || c is '.' or '-');
+        await ExecutarAsync(async () => passageirosEncontrados = await Passageiros.BuscarAsync(
+            pareceCpf ? texto : null, pareceCpf ? null : texto));
+    }
+
+    private async Task BuscarVoosAsync()
+    {
+        await ExecutarAsync(async () =>
+            voosEncontrados = (await Voos.ListarAsync(new FiltroVoos(origem, destino, data, null), 1, 50)).Itens);
+    }
+
+    private async Task EscolherVooAsync(int id)
+    {
+        await ExecutarAsync(async () =>
+        {
+            var detalhe = await Voos.ObterAsync(id);
+            if (!StatusVoo.Aberto(detalhe.Status))
+                throw new FalhaApi(System.Net.HttpStatusCode.Conflict, $"O voo {detalhe.Numero} está {detalhe.Status} e não aceita reservas.");
+            voo = detalhe;
+        });
+    }
+
+    private async Task ConfirmarAsync()
+    {
+        form.PassageiroId = passageiro!.Id;
+        form.VooId = voo!.Id;
+        await ExecutarAsync(async () => criada = await Reservas.CriarAsync(form));
+    }
+
+    private void Recomecar()
+    {
+        LimparMensagens();
+        criada = null;
+        passageiro = null;
+        voo = null;
+        passageirosEncontrados = null;
+        voosEncontrados = null;
+        form = new ReservaFormulario();
+    }
+}

@@ -1,0 +1,21 @@
+﻿@* Rotas do Web. Telas com [Authorize] mandam quem não está logado para o login. *@
+<Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+    <Found Context="routeData">
+        <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+            <NotAuthorized>
+                @if (context.User.Identity?.IsAuthenticated == true)
+                {
+                    <p role="alert" class="alerta alerta-erro">Você não tem permissão para ver esta página.</p>
+                }
+                else
+                {
+                    <RedirecionarLogin />
+                }
+            </NotAuthorized>
+            <Authorizing>
+                <p class="carregando">Carregando...</p>
+            </Authorizing>
+        </AuthorizeRouteView>
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+</Router>

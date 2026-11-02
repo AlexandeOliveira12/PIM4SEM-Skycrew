@@ -1,0 +1,11 @@
+@* Manda para o login, guardando a página pedida para voltar depois. *@
+@inject NavigationManager Nav
+
+@code {
+    protected override void OnInitialized()
+    {
+        var voltar = Nav.ToBaseRelativePath(Nav.Uri);
+        var destino = string.IsNullOrEmpty(voltar) ? "login" : $"login?voltar={Uri.EscapeDataString(voltar)}";
+        Nav.NavigateTo(destino, replace: true);
+    }
+}

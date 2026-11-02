@@ -1,0 +1,113 @@
+@* Consulta de voos (backlog item 7): filtros por origem, destino, data e status, 20 por página.
+   Todos os funcionários consultam; Ope e TI cadastram (item 6). *@
+@page "/voos"
+@attribute [Authorize]
+@inherits TelaBase
+@inject VoosApi Api
+
+<PageTitle>Voos - SkyCrew</PageTitle>
+
+<div class="titulo-tela">
+    <h1 tabindex="-1">Voos</h1>
+    <AuthorizeView Roles="@Perfis.EditarOperacao">
+        <a class="botao botao-auto" href="voos/novo">Novo voo</a>
+    </AuthorizeView>
+</div>
+
+<form class="filtros cartao" @onsubmit="BuscarAsync" @onsubmit:preventDefault aria-label="Filtros da consulta">
+    <div class="grade-form">
+        <div>
+            <label for="f-origem">Origem</label>
+            <input id="f-origem" @bind="origem" maxlength="100" placeholder="ex: São Paulo" />
+        </div>
+        <div>
+            <label for="f-destino">Destino</label>
+            <input id="f-destino" @bind="destino" maxlength="100" placeholder="ex: Curitiba" />
+        </div>
+        <div>
+            <label for="f-data">Data da partida</label>
+            <InputDate id="f-data" @bind-Value="data" />
+        </div>
+        <div>
+            <label for="f-status">Status</label>
+            <select id="f-status" @bind="status">
+                <option value="">Todos</option>
+                @foreach (var s in StatusVoo.Todos)
+                {
+                    <option value="@s">@s</option>
+                }
+            </select>
+        </div>
+    </div>
+    <div class="acoes-form">
+        <button type="submit" class="botao botao-auto" disabled="@Ocupado">Buscar</button>
+        <button type="button" class="botao-secundario" @onclick="LimparAsync">Limpar filtros</button>
+    </div>
+</form>
+
+<Alertas Erro="@Erro" Sucesso="@Sucesso" />
+
+@if (resultado is null)
+{
+    <p class="carregando">Carregando...</p>
+}
+else if (resultado.Itens.Count == 0)
+{
+    <p>Nenhum voo encontrado com esses filtros.</p>
+}
+else
+{
+    <div class="tabela-rolagem">
+        <table class="tabela">
+            <caption>Voos encontrados, horário de Brasília (dados fictícios)</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Voo</th><th scope="col">Origem</th><th scope="col">Destino</th>
+                    <th scope="col">Partida</th><th scope="col">Chegada</th><th scope="col">Status</th>
+                    <th scope="col">Lugares livres</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in resultado.Itens)
+                {
+                    <tr>
+                        <td><a href="@($"voos/{v.Id}")">@v.Numero</a></td>
+                        <td>@v.Origem</td>
+                        <td>@v.Destino</td>
+                        <td>@Formatos.DataHora(v.Partida)</td>
+                        <td>@Formatos.DataHora(v.Chegada)</td>
+                        <td><Etiqueta Status="@v.Status" /></td>
+                        <td>@v.LugaresDisponiveis</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <Paginador Pagina="@resultado.Pagina" TotalPaginas="@resultado.TotalPaginas" Total="@resultado.Total" AoMudar="IrParaAsync" />
+}
+
+@code {
+    private string? origem, destino, status;
+    private DateOnly? data;
+    private Paginado<VooResumoDto>? resultado;
+
+    protected override Task OnInitializedAsync() => CarregarAsync(1);
+
+    private Task BuscarAsync() => CarregarAsync(1);
+
+    private Task IrParaAsync(int pagina) => CarregarAsync(pagina);
+
+    private Task LimparAsync()
+    {
+        origem = destino = status = null;
+        data = null;
+        return CarregarAsync(1);
+    }
+
+    private async Task CarregarAsync(int pagina)
+    {
+        var filtro = new FiltroVoos(origem, destino, data, string.IsNullOrEmpty(status) ? null : status);
+        if (!await ExecutarAsync(async () => resultado = await Api.ListarAsync(filtro, pagina)))
+            resultado = new Paginado<VooResumoDto>([], 1, 20, 0);
+    }
+}

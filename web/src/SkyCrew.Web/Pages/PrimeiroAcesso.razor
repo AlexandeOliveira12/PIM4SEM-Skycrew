@@ -1,0 +1,75 @@
+@* Primeiro acesso do funcionário (ADR-0003): o cadastro dele manda um código para
+   o e-mail; aqui ele digita o código e cria a senha (14 a 64 caracteres, ADR-0002).
+   Deu certo, já entra logado. Mensagens genéricas: não revelam se o e-mail existe. *@
+@page "/primeiro-acesso"
+@layout LayoutSimples
+@inherits TelaBase
+@inject AuthApi Auth
+@inject EstadoAutenticacao Estado
+@inject NavigationManager Nav
+
+<PageTitle>Primeiro acesso - SkyCrew</PageTitle>
+
+<section class="cartao cartao-login" aria-labelledby="titulo-pa">
+    <h1 id="titulo-pa" tabindex="-1">Primeiro acesso</h1>
+    <p>Use o código que chegou no seu e-mail para criar a sua senha.</p>
+
+    <EditForm Model="form" OnValidSubmit="CriarSenhaAsync" FormName="primeiro-acesso">
+        <DataAnnotationsValidator />
+
+        <label for="email">E-mail</label>
+        <InputText id="email" type="email" @bind-Value="form.Email" autocomplete="username" />
+        <ValidationMessage For="() => form.Email" />
+
+        <label for="codigo">Código do e-mail</label>
+        <InputText id="codigo" class="campo-codigo" @bind-Value="form.Codigo" autocomplete="one-time-code" maxlength="8" spellcheck="false" />
+        <ValidationMessage For="() => form.Codigo" />
+
+        <label for="senha">Nova senha</label>
+        <InputText id="senha" type="password" @bind-Value="form.Senha" autocomplete="new-password" maxlength="64" aria-describedby="senha-dica" />
+        <small id="senha-dica" class="dica">De 14 a 64 caracteres. Uma frase longa é mais segura e fácil de lembrar.</small>
+        <ValidationMessage For="() => form.Senha" />
+
+        <label for="confirmar">Repita a senha</label>
+        <InputText id="confirmar" type="password" @bind-Value="form.ConfirmarSenha" autocomplete="new-password" maxlength="64" />
+        <ValidationMessage For="() => form.ConfirmarSenha" />
+
+        <button type="submit" class="botao" disabled="@Ocupado">Criar senha e entrar</button>
+    </EditForm>
+
+    <div class="acoes">
+        <button type="button" class="botao-link" disabled="@Ocupado" @onclick="ReenviarAsync">Reenviar código</button>
+        <a href="login">Voltar para o login</a>
+    </div>
+
+    <Alertas Erro="@Erro" Sucesso="@Sucesso" />
+</section>
+
+@code {
+    private readonly PrimeiroAcessoFormulario form = new();
+
+    private async Task CriarSenhaAsync()
+    {
+        UsuarioResumo? usuario = null;
+        var ok = await ExecutarAsync(async () =>
+            usuario = await Auth.PrimeiroAcessoAsync(form.Email.Trim(), form.Codigo.Trim().ToUpperInvariant(), form.Senha));
+        form.Senha = form.ConfirmarSenha = "";
+        if (ok && usuario is not null)
+        {
+            await Estado.EntrarAsync(usuario);
+            Nav.NavigateTo("", replace: true);
+        }
+    }
+
+    private async Task ReenviarAsync()
+    {
+        if (string.IsNullOrWhiteSpace(form.Email))
+        {
+            Erro = "Informe o e-mail para reenviar o código.";
+            return;
+        }
+        // Mesma mensagem exista ou não a conta (não revela e-mails cadastrados).
+        await ExecutarAsync(() => Auth.ReenviarCodigoContaPendenteAsync(form.Email.Trim()),
+            "Se o e-mail tiver um primeiro acesso pendente, enviamos um novo código.");
+    }
+}

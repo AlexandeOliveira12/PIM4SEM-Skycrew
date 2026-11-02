@@ -181,7 +181,29 @@ Uma linha por verificação.
 
 | ID | Data | Quem testou | Passou? | Observação ou correção feita |
 |---|---|---|---|---|
-| _(ID do checklist, ex: SEG-04)_ | _(data do teste, ex: 31/10/2026)_ | _(nome, ex: Alexandre)_ | _(Sim ou Não)_ | _(o que aconteceu e o que foi corrigido, ex: "rota /reservas respondia 200 para passageiro; corrigido com a checagem de perfil")_ |
+| SEG-01 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | `http://localhost:5000` redireciona (307) para `https://` |
+| SEG-02 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | No navegador, `document.cookie` vem vazio depois do login: os tokens são `HttpOnly`. O Web guarda só `{ id, nome, perfil }` |
+| SEG-03 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Sem cookie: 401. Token mandado no header `Authorization: Bearer`: 401 |
+| SEG-04 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Matriz com os 7 perfis: 57 conferências, todas com o código esperado (403 onde o contrato não deixa). Perfil falsificado no `localStorage` abre só a "casca" da tela; a API recusa tudo (403) |
+| SEG-05 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Passageiro pedindo ou cancelando reserva de outro: 404. `passageiroId` mandado pelo passageiro é ignorado |
+| SEG-11 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | `' OR 1=1 --` na busca devolve lista vazia; `'; DROP TABLE Voo;--` no filtro não faz nada |
+| SEG-12 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Modelo de aeronave com `<img src=x onerror=...>` aparece como texto; nada executa |
+| SEG-13 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | `PUT /funcionarios` com `email` e `usuarioId` a mais: campos ignorados |
+| SEG-14 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | 400 para modelo com 61 caracteres, capacidade 1001, página com 1000 itens, status ou forma de pagamento inventados, chegada antes da partida, senha de 13 caracteres. **Defeito achado e corrigido:** num computador em português o limite do preço base (`99999999.99`) não era lido e a criação de rota dava 500; corrigido na API e no Web, com teste automático |
+| SEG-15 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | O 500 do defeito acima veio só com `{ "mensagem": "Erro interno..." }`, sem detalhe |
+| SEG-16 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Origem estranha: sem `Access-Control-Allow-Origin`. Origem do Web: aceita |
+| SEG-17 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Log da API sem a senha de teste e sem token JWT |
+| SEG-19 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | `dotnet list package --vulnerable` no Web: nenhum |
+| Extra | 02/11/2026 | Claude, a pedido do Alexandre | Sim, depois da correção | **Achado:** o Administrador conseguia desativar a própria conta ou rebaixar o próprio perfil e ficar trancado fora. Corrigido: a API responde 409 e o Web esconde o botão |
+| Extra | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Limite de login: na 21ª tentativa em 1 minuto, 429 com mensagem genérica |
+| Extra | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Cabeçalhos de segurança (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, CSP): na API (`Program.cs`, com teste) e no Web em container (`nginx-web.conf`) |
+| SEG-40 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | `.env` no `.gitignore`; no repo só o `.env.exemplo`, com valores fictícios. Certificado exportado fora do repo |
+| SEG-41 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Senhas e chaves no `docker-compose.yml` só como `${...}`; o compose para com mensagem se faltar alguma |
+| SEG-42 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Portas de `db`, `mail`, `api` e `web` presas em `127.0.0.1` |
+| SEG-43 | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Login com a API em container: o código chegou só no Mailpit local |
+| SEG-44 | 02/11/2026 | Claude, a pedido do Alexandre | Sim, depois da correção | **Achado:** o banco e o Mailpit usavam `latest`. Corrigido: SQL Server 2022 CU27 fixo pelo digest, Mailpit `v1.32.0`, nginx `1.30` (a 1.27 tinha 4 falhas publicadas) |
+| SEG-01 a 19 (Docker) | 02/11/2026 | Claude, a pedido do Alexandre | Sim | Bateria de 84 conferências repetida com a API e o Web em container: 84 OK |
+| Extra | 02/11/2026 | Claude, a pedido do Alexandre | Limite conhecido | Conta bloqueada perde a renovação e o login na hora, mas o token de acesso que já tinha vale até vencer (até 15 min, ADR-0003). Texto da tela corrigido para não prometer "na hora" |
 
 ## 6. Onde entra no relatório
 

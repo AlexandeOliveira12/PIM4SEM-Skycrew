@@ -1,0 +1,18 @@
+@* Navegação entre páginas (voos e reservas: até 20 por página, contrato "Paginação"). *@
+@if (Total > 0)
+{
+    <nav class="paginador" aria-label="Páginas">
+        <button type="button" class="botao-secundario" disabled="@(Pagina <= 1)" @onclick="() => Ir(Pagina - 1)">Anterior</button>
+        <span>Página @Pagina de @TotalPaginas (@Total no total)</span>
+        <button type="button" class="botao-secundario" disabled="@(Pagina >= TotalPaginas)" @onclick="() => Ir(Pagina + 1)">Próxima</button>
+    </nav>
+}
+
+@code {
+    [Parameter] public int Pagina { get; set; }
+    [Parameter] public int TotalPaginas { get; set; }
+    [Parameter] public int Total { get; set; }
+    [Parameter] public EventCallback<int> AoMudar { get; set; }
+
+    private Task Ir(int pagina) => AoMudar.InvokeAsync(pagina);
+}

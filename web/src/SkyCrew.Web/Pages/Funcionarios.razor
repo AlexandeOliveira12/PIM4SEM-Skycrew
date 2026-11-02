@@ -1,0 +1,228 @@
+@* Controle de funcionários (backlog item 14). Vê: Adm, Dir, TI. Altera: Adm, TI.
+   Permissões só pelos 7 perfis fixos (corte de 26/10/2026). Só o TI cria, altera ou
+   desativa uma conta Administrador (a API responde 403 para o Administrativo).
+   O funcionário novo fica "Pendente" e cria a senha em "Primeiro acesso". *@
+@page "/funcionarios"
+@attribute [Authorize(Roles = Perfis.VerFuncionarios)]
+@inherits TelaBase
+@inject FuncionariosApi Api
+@inject EstadoAutenticacao Estado
+
+<PageTitle>Funcionários - SkyCrew</PageTitle>
+
+<div class="titulo-tela">
+    <h1 tabindex="-1">Funcionários</h1>
+    <AuthorizeView Roles="@Perfis.EditarFuncionarios">
+        @if (!formAberto)
+        {
+            <button type="button" class="botao botao-auto" @onclick="Novo">Novo funcionário</button>
+        }
+    </AuthorizeView>
+</div>
+
+<Alertas Erro="@Erro" Sucesso="@Sucesso" />
+
+@if (formAberto)
+{
+    <section class="cartao" aria-labelledby="titulo-form">
+        <h2 id="titulo-form">@(editandoId is null ? "Novo funcionário" : "Editar funcionário")</h2>
+        <EditForm Model="form" OnValidSubmit="SalvarAsync" FormName="funcionario">
+            <DataAnnotationsValidator />
+            <div class="grade-form">
+                <div>
+                    <label for="nome">Nome</label>
+                    <InputText id="nome" @bind-Value="form.Nome" maxlength="150" placeholder="ex: João Teste Lima" />
+                    <ValidationMessage For="() => form.Nome" />
+                </div>
+                <div>
+                    <label for="cargo">Cargo</label>
+                    <InputText id="cargo" @bind-Value="form.Cargo" maxlength="60" placeholder="ex: Comissário" />
+                    <ValidationMessage For="() => form.Cargo" />
+                </div>
+                <div>
+                    <label for="matricula">Matrícula</label>
+                    <InputText id="matricula" @bind-Value="form.Matricula" maxlength="20" placeholder="ex: MAT-0099" />
+                    <ValidationMessage For="() => form.Matricula" />
+                </div>
+                <div>
+                    <label for="email">E-mail</label>
+                    @if (editandoId is null)
+                    {
+                        <InputText id="email" type="email" @bind-Value="form.Email" maxlength="254" placeholder="ex: joao.teste@skycrew.example" />
+                        <ValidationMessage For="() => form.Email" />
+                    }
+                    else
+                    {
+                        <input id="email" value="@form.Email" disabled aria-describedby="email-dica" />
+                        <small id="email-dica" class="dica">O e-mail não muda por aqui.</small>
+                    }
+                </div>
+                <div>
+                    <label for="perfil">Perfil de acesso</label>
+                    <InputSelect id="perfil" @bind-Value="form.Perfil" disabled="@editandoProprio" aria-describedby="perfil-dica">
+                        <option value="">Escolha...</option>
+                        @foreach (var p in PerfisPermitidos)
+                        {
+                            <option value="@p">@p</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => form.Perfil" />
+                    @if (editandoProprio)
+                    {
+                        <small id="perfil-dica" class="dica">Você não pode mudar o seu próprio perfil.</small>
+                    }
+                </div>
+            </div>
+            @if (editandoId is null)
+            {
+                <p class="dica">A conta fica "Pendente": o funcionário recebe um código por e-mail e cria a senha em "Primeiro acesso".</p>
+            }
+            <div class="acoes-form">
+                <button type="submit" class="botao botao-auto" disabled="@Ocupado">Salvar</button>
+                <button type="button" class="botao-secundario" @onclick="() => formAberto = false">Cancelar</button>
+            </div>
+        </EditForm>
+    </section>
+}
+
+<form class="filtros" @onsubmit="CarregarAsync" @onsubmit:preventDefault aria-label="Filtros">
+    <div class="linha-form">
+        <label for="f-cargo">Cargo</label>
+        <input id="f-cargo" @bind="cargo" maxlength="60" placeholder="ex: Piloto" />
+        <label class="checkbox"><InputCheckbox @bind-Value="verInativos" /> Desativados</label>
+        <button type="submit" class="botao botao-auto" disabled="@Ocupado">Filtrar</button>
+    </div>
+</form>
+
+@if (lista is null)
+{
+    <p class="carregando">Carregando...</p>
+}
+else if (lista.Count == 0)
+{
+    <p>Nenhum funcionário encontrado.</p>
+}
+else
+{
+    <div class="tabela-rolagem">
+        <table class="tabela">
+            <caption>Funcionários @(verInativos ? "desativados" : "ativos") (dados fictícios)</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Nome</th><th scope="col">Cargo</th><th scope="col">Matrícula</th>
+                    <th scope="col">E-mail</th><th scope="col">Perfil</th><th scope="col">Conta</th><th scope="col">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var f in lista)
+                {
+                    <tr>
+                        <td>@f.Nome</td>
+                        <td>@f.Cargo</td>
+                        <td>@f.Matricula</td>
+                        <td>@f.Email</td>
+                        <td>@f.Perfil</td>
+                        <td><Etiqueta Status="@f.StatusConta" /></td>
+                        <td class="acoes-linha">
+                            @if (PodeMexer(f))
+                            {
+                                <button type="button" class="botao-secundario" @onclick="() => Editar(f)">Editar</button>
+                                @if (EhProprio(f))
+                                {
+                                    <small class="dica">Sua conta</small>
+                                }
+                                else if (f.Ativo)
+                                {
+                                    <BotaoConfirmar Texto="Desativar" Pergunta="@($"Desativar {f.Nome}?")" Desabilitado="@Ocupado"
+                                                    AoConfirmar="() => AlterarAtivoAsync(f, false)" />
+                                }
+                                else
+                                {
+                                    <button type="button" class="botao-secundario" disabled="@Ocupado" @onclick="() => AlterarAtivoAsync(f, true)">Reativar</button>
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? Autenticacao { get; set; }
+
+    private IReadOnlyList<FuncionarioDto>? lista;
+    private FuncionarioFormulario form = new();
+    private int? editandoId;
+    private bool formAberto;
+    private bool verInativos;
+    private string? cargo;
+    private bool souTi, possoEditar;
+
+    /// <summary>O Administrativo não vê a opção Administrador (a API recusaria, 403).</summary>
+    private IEnumerable<string> PerfisPermitidos
+        => souTi ? Perfis.Funcionarios : Perfis.Funcionarios.Where(p => p != Perfis.Administrador);
+
+    private bool editandoProprio;
+
+    /// <summary>A própria conta não é desativada nem muda de perfil (a API também recusa, 409).</summary>
+    private bool EhProprio(FuncionarioDto f) => f.UsuarioId == Estado.Usuario?.Id;
+
+    private bool PodeMexer(FuncionarioDto f) => possoEditar && (souTi || f.Perfil != Perfis.Administrador);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var usuario = Autenticacao is null ? null : (await Autenticacao).User;
+        souTi = usuario?.IsInRole(Perfis.Administrador) == true;
+        possoEditar = souTi || usuario?.IsInRole(Perfis.Administrativo) == true;
+        await CarregarAsync();
+    }
+
+    private async Task CarregarAsync()
+    {
+        IReadOnlyList<FuncionarioDto>? r = null;
+        await RecarregarMantendoMensagemAsync(() => ExecutarAsync(async () => r = await Api.ListarAsync(cargo, !verInativos)));
+        lista = r ?? [];
+    }
+
+    private void Novo()
+    {
+        LimparMensagens();
+        form = new FuncionarioFormulario();
+        editandoId = null;
+        editandoProprio = false;
+        formAberto = true;
+    }
+
+    private void Editar(FuncionarioDto f)
+    {
+        LimparMensagens();
+        form = new FuncionarioFormulario { Nome = f.Nome, Cargo = f.Cargo, Matricula = f.Matricula, Email = f.Email, Perfil = f.Perfil };
+        editandoId = f.Id;
+        editandoProprio = EhProprio(f);
+        formAberto = true;
+    }
+
+    private async Task SalvarAsync()
+    {
+        var id = editandoId;
+        var ok = await ExecutarAsync(async () =>
+        {
+            if (id is null) await Api.CriarAsync(form);
+            else await Api.AlterarAsync(id.Value, form);
+        }, id is null ? "Funcionário cadastrado. O código de primeiro acesso foi enviado para o e-mail dele." : "Funcionário alterado.");
+
+        if (ok)
+        {
+            formAberto = false;
+            await CarregarAsync();
+        }
+    }
+
+    private async Task AlterarAtivoAsync(FuncionarioDto f, bool ativo)
+    {
+        if (await ExecutarAsync(() => Api.AlterarAtivoAsync(f.Id, ativo), ativo ? $"{f.Nome} reativado." : $"{f.Nome} desativado."))
+            await CarregarAsync();
+    }
+}

@@ -1,0 +1,123 @@
+@* Área administrativa (backlog item 14, só TI): bloquear e desbloquear contas
+   (PATCH /usuarios/{id}/status). Bloquear cancela as renovações na hora; o token
+   de acesso que a pessoa já tem vale até vencer (no máximo 15 min, ADR-0003).
+   A API não deixa mudar a própria conta (409). Conta "Pendente" ainda não criou
+   a senha e não muda por aqui. *@
+@page "/administracao"
+@attribute [Authorize(Roles = Perfis.Administracao)]
+@inherits TelaBase
+@inject FuncionariosApi Funcionarios
+@inject PassageirosApi Passageiros
+@inject UsuariosApi Usuarios
+@inject EstadoAutenticacao Estado
+
+<PageTitle>Administração - SkyCrew</PageTitle>
+
+<h1 tabindex="-1">Administração: contas de acesso</h1>
+<p>Desbloqueie quem errou a senha ou o código muitas vezes, ou bloqueie uma conta. A pessoa bloqueada não entra mais e perde a sessão em até 15 minutos (tempo do token de acesso, ADR-0003).</p>
+
+<div class="abas" role="tablist" aria-label="Tipo de conta">
+    <button type="button" role="tab" aria-selected="@(aba == Aba.Funcionarios)" class="@(aba == Aba.Funcionarios ? "aba ativa" : "aba")" @onclick="() => TrocarAsync(Aba.Funcionarios)">Funcionários</button>
+    <button type="button" role="tab" aria-selected="@(aba == Aba.Passageiros)" class="@(aba == Aba.Passageiros ? "aba ativa" : "aba")" @onclick="() => TrocarAsync(Aba.Passageiros)">Passageiros</button>
+</div>
+
+<div class="filtros linha-form">
+    <label for="f-status">Mostrar</label>
+    <select id="f-status" @bind="filtroStatus">
+        <option value="">Todas as contas</option>
+        <option value="@StatusConta.Bloqueado">Só bloqueadas</option>
+        <option value="@StatusConta.Ativo">Só ativas</option>
+        <option value="@StatusConta.Pendente">Só pendentes</option>
+    </select>
+</div>
+
+<Alertas Erro="@Erro" Sucesso="@Sucesso" />
+
+@if (contas is null)
+{
+    <p class="carregando">Carregando...</p>
+}
+else
+{
+    var visiveis = contas.Where(c => string.IsNullOrEmpty(filtroStatus) || c.Status == filtroStatus).ToList();
+    @if (visiveis.Count == 0)
+    {
+        <p>Nenhuma conta com esse status.</p>
+    }
+    else
+    {
+        <div class="tabela-rolagem">
+            <table class="tabela">
+                <caption>Contas de @(aba == Aba.Funcionarios ? "funcionários" : "passageiros") (dados fictícios)</caption>
+                <thead>
+                    <tr><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Perfil</th><th scope="col">Conta</th><th scope="col">Ações</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in visiveis)
+                    {
+                        <tr>
+                            <td>@c.Nome</td>
+                            <td>@c.Email</td>
+                            <td>@c.Perfil</td>
+                            <td><Etiqueta Status="@c.Status" /></td>
+                            <td class="acoes-linha">
+                                @if (c.UsuarioId == Estado.Usuario?.Id)
+                                {
+                                    <small class="dica">Sua conta</small>
+                                }
+                                else if (c.Status == StatusConta.Ativo)
+                                {
+                                    <BotaoConfirmar Texto="Bloquear" Pergunta="@($"Bloquear {c.Nome}? A sessão dela acaba em até 15 minutos.")"
+                                                    Desabilitado="@Ocupado" AoConfirmar="() => AlterarAsync(c, StatusConta.Bloqueado)" />
+                                }
+                                else if (c.Status == StatusConta.Bloqueado)
+                                {
+                                    <button type="button" class="botao-secundario" disabled="@Ocupado" @onclick="() => AlterarAsync(c, StatusConta.Ativo)">Desbloquear</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    private enum Aba { Funcionarios, Passageiros }
+    private sealed record Conta(int UsuarioId, string Nome, string Email, string Perfil, string Status);
+
+    private Aba aba = Aba.Funcionarios;
+    private string filtroStatus = "";
+    private IReadOnlyList<Conta>? contas;
+
+    protected override Task OnInitializedAsync() => CarregarAsync();
+
+    private Task TrocarAsync(Aba nova)
+    {
+        aba = nova;
+        LimparMensagens();
+        return CarregarAsync();
+    }
+
+    private async Task CarregarAsync()
+    {
+        contas = null;
+        IReadOnlyList<Conta>? r = null;
+        var aqui = aba;
+        await RecarregarMantendoMensagemAsync(() => ExecutarAsync(async () =>
+        {
+            r = aqui == Aba.Funcionarios
+                ? (await Funcionarios.ListarAsync(null)).Select(f => new Conta(f.UsuarioId, f.Nome, f.Email, f.Perfil, f.StatusConta)).ToList()
+                : (await Passageiros.BuscarAsync(null, null)).Select(p => new Conta(p.UsuarioId, p.NomeSocial ?? p.Nome, p.Email, Perfis.Passageiro, p.StatusConta)).ToList();
+        }));
+        contas = r ?? [];
+    }
+
+    private async Task AlterarAsync(Conta c, string status)
+    {
+        var texto = status == StatusConta.Bloqueado ? "bloqueada" : "desbloqueada";
+        if (await ExecutarAsync(() => Usuarios.AlterarStatusAsync(c.UsuarioId, status), $"Conta de {c.Nome} {texto}."))
+            await CarregarAsync();
+    }
+}

@@ -1,0 +1,169 @@
+@* Detalhe do voo: dados, status e reservas do voo.
+   Mudar o status: Ope e TI. A API aplica a RN-01 (mudanças permitidas) e,
+   em Cancelado, cancela todas as reservas do voo (RN-09). *@
+@page "/voos/{Id:int}"
+@attribute [Authorize]
+@inherits TelaBase
+@inject VoosApi Voos
+@inject ReservasApi Reservas
+
+<PageTitle>Voo @(voo?.Numero) - SkyCrew</PageTitle>
+
+<p><a href="voos">&larr; Voltar para os voos</a></p>
+
+<Alertas Erro="@Erro" Sucesso="@Sucesso" />
+
+@if (voo is null)
+{
+    @if (Erro is null)
+    {
+        <p class="carregando">Carregando...</p>
+    }
+}
+else
+{
+    <div class="titulo-tela">
+        <h1 tabindex="-1">Voo @voo.Numero <Etiqueta Status="@voo.Status" /></h1>
+        <div class="acoes-linha">
+            @if (StatusVoo.Aberto(voo.Status))
+            {
+                <AuthorizeView Roles="@Perfis.FazerReserva">
+                    <a class="botao botao-auto" href="@($"reservas/nova?vooId={voo.Id}")">Reservar neste voo</a>
+                </AuthorizeView>
+                <AuthorizeView Roles="@Perfis.EditarOperacao">
+                    <a class="botao-secundario botao-link-caixa" href="@($"voos/{voo.Id}/editar")">Editar</a>
+                </AuthorizeView>
+            }
+        </div>
+    </div>
+
+    <dl class="detalhes cartao">
+        <div><dt>Rota</dt><dd>@voo.Rota.CidadeOrigem - @voo.Rota.CidadeDestino</dd></div>
+        <div><dt>Partida (Brasília)</dt><dd>@Formatos.DataHora(voo.Partida)</dd></div>
+        <div><dt>Chegada (Brasília)</dt><dd>@Formatos.DataHora(voo.Chegada)</dd></div>
+        <div><dt>Aeronave</dt><dd>@voo.Aeronave.Prefixo - @voo.Aeronave.Modelo</dd></div>
+        <div><dt>Lugares livres</dt><dd>@voo.LugaresDisponiveis de @voo.Aeronave.Capacidade</dd></div>
+        <div><dt>Preço base</dt><dd>@Formatos.Dinheiro(voo.Rota.PrecoBase) (fictício)</dd></div>
+    </dl>
+
+    @if (!string.IsNullOrWhiteSpace(voo.CulturaDestino))
+    {
+        <section class="cartao">
+            <h2>Cultura do destino</h2>
+            @* Texto puro: nunca MarkupString (SEG-12). *@
+            <p>@voo.CulturaDestino</p>
+        </section>
+    }
+
+    <AuthorizeView Roles="@Perfis.EditarOperacao">
+        @if (StatusVoo.Aberto(voo.Status))
+        {
+            <section class="cartao" aria-labelledby="titulo-status">
+                <h2 id="titulo-status">Mudar o status</h2>
+                <div class="linha-form">
+                    <label for="novo-status" class="sr-only">Novo status</label>
+                    <select id="novo-status" @bind="novoStatus">
+                        @foreach (var s in StatusVoo.Todos.Where(s => s != voo.Status))
+                        {
+                            <option value="@s">@s</option>
+                        }
+                    </select>
+                    @if (novoStatus == StatusVoo.Cancelado)
+                    {
+                        <BotaoConfirmar Texto="Aplicar" Classe="botao botao-auto"
+                                        Pergunta="Cancelar o voo cancela todas as reservas dele. Continuar?"
+                                        Desabilitado="@Ocupado" AoConfirmar="AlterarStatusAsync" />
+                    }
+                    else
+                    {
+                        <button type="button" class="botao botao-auto" disabled="@Ocupado" @onclick="AlterarStatusAsync">Aplicar</button>
+                    }
+                </div>
+            </section>
+        }
+    </AuthorizeView>
+
+    <AuthorizeView Roles="@Perfis.VerReservas">
+        <section aria-labelledby="titulo-reservas">
+            <h2 id="titulo-reservas">Reservas deste voo</h2>
+            @if (reservas is null)
+            {
+                <p class="carregando">Carregando...</p>
+            }
+            else if (reservas.Itens.Count == 0)
+            {
+                <p>Nenhuma reserva.</p>
+            }
+            else
+            {
+                <div class="tabela-rolagem">
+                    <table class="tabela">
+                        <caption>Reservas do voo @voo.Numero (dados fictícios)</caption>
+                        <thead>
+                            <tr><th scope="col">Nº</th><th scope="col">Passageiro</th><th scope="col">Valor</th><th scope="col">Pagamento</th><th scope="col">Status</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in reservas.Itens)
+                            {
+                                <tr>
+                                    <td>@r.Id</td>
+                                    <td>@r.NomePassageiro</td>
+                                    <td>@Formatos.Dinheiro(r.Valor)</td>
+                                    <td>@r.FormaPagamento</td>
+                                    <td><Etiqueta Status="@r.Status" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <Paginador Pagina="@reservas.Pagina" TotalPaginas="@reservas.TotalPaginas" Total="@reservas.Total" AoMudar="CarregarReservasAsync" />
+            }
+        </section>
+    </AuthorizeView>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    [SupplyParameterFromQuery(Name = "salvo")] private int? Salvo { get; set; }
+    [CascadingParameter] private Task<AuthenticationState>? Autenticacao { get; set; }
+
+    private VooDetalheDto? voo;
+    private Paginado<ReservaDto>? reservas;
+    private string novoStatus = "";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await CarregarVooAsync();
+        if (voo is not null && Salvo == 1)
+            Sucesso = "Voo salvo.";
+    }
+
+    private async Task CarregarVooAsync()
+    {
+        await ExecutarAsync(async () => voo = await Voos.ObterAsync(Id));
+        if (voo is null)
+            return;
+        novoStatus = StatusVoo.Todos.First(s => s != voo.Status);
+
+        var usuario = Autenticacao is null ? null : (await Autenticacao).User;
+        if (Perfis.VerReservas.Split(',').Any(p => usuario?.IsInRole(p) == true))
+            await CarregarReservasAsync(1);
+    }
+
+    private async Task CarregarReservasAsync(int pagina)
+    {
+        Paginado<ReservaDto>? r = null;
+        await RecarregarMantendoMensagemAsync(() => ExecutarAsync(async () => r = await Reservas.ListarAsync(Id, null, null, pagina)));
+        reservas = r ?? new Paginado<ReservaDto>([], 1, 20, 0);
+    }
+
+    private async Task AlterarStatusAsync()
+    {
+        var status = novoStatus;
+        if (await ExecutarAsync(async () => voo = await Voos.AlterarStatusAsync(Id, status), $"Status alterado para {status}."))
+        {
+            novoStatus = StatusVoo.Todos.First(s => s != voo!.Status);
+            await CarregarReservasAsync(1);
+        }
+    }
+}

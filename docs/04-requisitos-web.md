@@ -105,11 +105,40 @@ Já decidido (ADRs 0002, 0003 e 0005 e o contrato de API):
 - Mensagens de erro genéricas, sem stack trace, e nada sensível no log.
 - Chaves e senhas fora do código (variáveis de ambiente).
 
-_(adicionar as medidas próprias do Blazor quando o código começar, ex:
-"proteção contra CSRF nos formulários")_
+Medidas próprias do Blazor (02/11/2026):
+
+- O Web nunca vê os tokens: o navegador grava e envia os cookies
+  `HttpOnly`. No navegador fica só `{ id, nome, perfil }`, usado para
+  montar o menu; quem decide a permissão é sempre a API.
+- Todo pedido para a API envia os cookies e, ao receber 401, renova o
+  login uma vez só antes de repetir o pedido (ADR-0003). Se não der, a
+  tela volta para o login.
+- CORS: a API só aceita, com cookies, pedidos vindos do endereço do Web
+  (SEG-16). Junto com o `SameSite=Lax`, isso protege contra CSRF.
+- Depois do login, a tela só volta para endereços do próprio Web (evita
+  redirecionar para um site de fora).
+- O Web é só para funcionários: login de passageiro é encerrado com o
+  aviso "O acesso de passageiros é pelo app SkyCrew."
+- Mensagens de erro vêm da API, sempre genéricas; nada de `MarkupString`.
+- Acessibilidade: campos com rótulo, erros anunciados ao leitor de tela
+  (`role="alert"`), link "Pular para o conteúdo", foco visível e modo
+  escuro.
 
 ## Integração entre módulos
 
-_(escrever como os módulos (cadastros, consulta de voos, área administrativa)
-usam os dados uns dos outros, ex: "o cadastro de voos usa as aeronaves e rotas já
-cadastradas")_
+Como as telas usam os dados umas das outras (02/11/2026):
+
+- **Rotas** usam os destinos (lista fixa da carga de teste até o item 17).
+- **Voos** usam as rotas e as aeronaves ativas. A API recusa aeronave já
+  ocupada no horário (RN-03).
+- **Consulta de voos** leva ao detalhe do voo, que mostra as reservas dele e
+  o botão "Reservar neste voo".
+- **Reservas** juntam passageiro (busca por CPF ou nome), voo aberto e forma
+  de pagamento fictícia. O valor é o preço base da rota no momento (RN-07).
+- **Status do voo:** cancelar o voo cancela as reservas dele (RN-09).
+- **Passageiros** levam às reservas da pessoa e a uma reserva nova.
+- **Funcionários:** o cadastro cria a conta "Pendente", e o funcionário cria
+  a senha na tela "Primeiro acesso".
+- **Administração:** bloqueia e desbloqueia contas de funcionários e de
+  passageiros.
+- **Dashboard** soma voos e reservas de todos os módulos.

@@ -1,0 +1,156 @@
+@* Cadastro de aeronaves (backlog item 6). Vê: Ate, Ope, Adm, Dir, TI. Altera: Ope, TI.
+   Nada é excluído: a aeronave é desativada (contrato, "Regras gerais"). *@
+@page "/aeronaves"
+@attribute [Authorize(Roles = Perfis.VerAeronaves)]
+@inherits TelaBase
+@inject AeronavesApi Api
+
+<PageTitle>Aeronaves - SkyCrew</PageTitle>
+
+<div class="titulo-tela">
+    <h1 tabindex="-1">Aeronaves</h1>
+    <AuthorizeView Roles="@Perfis.EditarOperacao">
+        @if (!formAberto)
+        {
+            <button type="button" class="botao botao-auto" @onclick="Nova">Nova aeronave</button>
+        }
+    </AuthorizeView>
+</div>
+
+<Alertas Erro="@Erro" Sucesso="@Sucesso" />
+
+@if (formAberto)
+{
+    <section class="cartao" aria-labelledby="titulo-form">
+        <h2 id="titulo-form">@(editandoId is null ? "Nova aeronave" : "Editar aeronave")</h2>
+        <EditForm Model="form" OnValidSubmit="SalvarAsync" FormName="aeronave">
+            <DataAnnotationsValidator />
+            <div class="grade-form">
+                <div>
+                    <label for="prefixo">Prefixo</label>
+                    <InputText id="prefixo" @bind-Value="form.Prefixo" maxlength="10" placeholder="ex: PR-SK10" />
+                    <ValidationMessage For="() => form.Prefixo" />
+                </div>
+                <div>
+                    <label for="modelo">Modelo</label>
+                    <InputText id="modelo" @bind-Value="form.Modelo" maxlength="60" placeholder="ex: Modelo Teste 100" />
+                    <ValidationMessage For="() => form.Modelo" />
+                </div>
+                <div>
+                    <label for="capacidade">Capacidade (lugares)</label>
+                    <InputNumber id="capacidade" @bind-Value="form.Capacidade" min="1" max="1000" />
+                    <ValidationMessage For="() => form.Capacidade" />
+                </div>
+            </div>
+            <div class="acoes-form">
+                <button type="submit" class="botao botao-auto" disabled="@Ocupado">Salvar</button>
+                <button type="button" class="botao-secundario" @onclick="Fechar">Cancelar</button>
+            </div>
+        </EditForm>
+    </section>
+}
+
+<div class="filtros">
+    <label class="checkbox"><InputCheckbox @bind-Value="verInativas" @bind-Value:after="CarregarAsync" /> Mostrar desativadas</label>
+</div>
+
+@if (lista is null)
+{
+    <p class="carregando">Carregando...</p>
+}
+else if (lista.Count == 0)
+{
+    <p>Nenhuma aeronave @(verInativas ? "desativada" : "ativa").</p>
+}
+else
+{
+    <div class="tabela-rolagem">
+        <table class="tabela">
+            <caption>Aeronaves @(verInativas ? "desativadas" : "ativas") (dados fictícios)</caption>
+            <thead>
+                <tr><th scope="col">Prefixo</th><th scope="col">Modelo</th><th scope="col">Capacidade</th><th scope="col">Ações</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var a in lista)
+                {
+                    <tr>
+                        <td>@a.Prefixo</td>
+                        <td>@a.Modelo</td>
+                        <td>@a.Capacidade</td>
+                        <td class="acoes-linha">
+                            <AuthorizeView Roles="@Perfis.EditarOperacao" Context="_">
+                                <button type="button" class="botao-secundario" @onclick="() => Editar(a)">Editar</button>
+                                @if (a.Ativo)
+                                {
+                                    <BotaoConfirmar Texto="Desativar" Pergunta="@($"Desativar {a.Prefixo}?")" Desabilitado="@Ocupado"
+                                                    AoConfirmar="() => AlterarAtivoAsync(a, false)" />
+                                }
+                                else
+                                {
+                                    <button type="button" class="botao-secundario" disabled="@Ocupado" @onclick="() => AlterarAtivoAsync(a, true)">Reativar</button>
+                                }
+                            </AuthorizeView>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<AeronaveDto>? lista;
+    private AeronaveFormulario form = new();
+    private int? editandoId;
+    private bool formAberto;
+    private bool verInativas;
+
+    protected override Task OnInitializedAsync() => CarregarAsync();
+
+    private async Task CarregarAsync()
+    {
+        lista = null;
+        if (!await ExecutarAsync(async () => lista = await Api.ListarAsync(!verInativas)))
+            lista = [];
+    }
+
+    private void Nova()
+    {
+        LimparMensagens();
+        form = new AeronaveFormulario();
+        editandoId = null;
+        formAberto = true;
+    }
+
+    private void Editar(AeronaveDto a)
+    {
+        LimparMensagens();
+        form = new AeronaveFormulario { Prefixo = a.Prefixo, Modelo = a.Modelo, Capacidade = a.Capacidade };
+        editandoId = a.Id;
+        formAberto = true;
+    }
+
+    private void Fechar() => formAberto = false;
+
+    private async Task SalvarAsync()
+    {
+        var id = editandoId;
+        var ok = await ExecutarAsync(async () =>
+        {
+            if (id is null) await Api.CriarAsync(form);
+            else await Api.AlterarAsync(id.Value, form);
+        }, id is null ? "Aeronave cadastrada." : "Aeronave alterada.");
+
+        if (ok)
+        {
+            formAberto = false;
+            await RecarregarMantendoMensagemAsync(CarregarAsync);
+        }
+    }
+
+    private async Task AlterarAtivoAsync(AeronaveDto a, bool ativo)
+    {
+        if (await ExecutarAsync(() => Api.AlterarAtivoAsync(a.Id, ativo), ativo ? $"{a.Prefixo} reativada." : $"{a.Prefixo} desativada."))
+            await RecarregarMantendoMensagemAsync(CarregarAsync);
+    }
+}

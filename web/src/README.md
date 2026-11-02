@@ -1,4 +1,4 @@
-# SkyCrew - API (e, depois, o Web)
+# SkyCrew - API e Web
 
 Solução .NET 10 com:
 
@@ -6,7 +6,7 @@ Solução .NET 10 com:
 |---|---|
 | `SkyCrew.Api` | API REST usada pelo Web (Blazor) e pelo app (Flutter). Rotas em `../../docs/api-contract.md` |
 | `SkyCrew.Api.Tests` | Testes automáticos (regras e segurança, sem precisar do banco) |
-| `SkyCrew.Web` | _(ainda não criado: projeto Blazor WebAssembly do Alexandre, ADR-0001 item 3, ex: `dotnet new blazorwasm -n SkyCrew.Web`)_ |
+| `SkyCrew.Web` | Telas do Web em Blazor WebAssembly (ADR-0001, item 3). Roda no navegador e só chama a API. Começado em 02/11/2026: login com MFA e início com o dashboard |
 
 > Sistema acadêmico (PIM IV - UNIP). Todos os dados são fictícios.
 
@@ -87,11 +87,22 @@ Contas de teste: `database/CLAUDE.md`, seção "Contas de teste".
 
 ## Rodar
 
+**Jeito mais fácil (desde 02/11/2026):** tudo no Docker, em `devops/docker`
+(`docker compose up -d --build`; passo a passo no topo do
+`docker-compose.yml`). A API e o Web ficam nos mesmos endereços de baixo.
+
+Para desenvolver com recompilação rápida, rodar fora do Docker (antes,
+`docker compose stop api web` para liberar as portas 5001 e 5002):
+
 ```bash
 cd web/src
 dotnet run --project SkyCrew.Api      # https://localhost:5001
+dotnet run --project SkyCrew.Web      # https://localhost:5002 (noutro terminal)
 dotnet test                           # testes (não precisam do banco)
 ```
+
+- O Web acha a API pelo `SkyCrew.Web/wwwroot/appsettings.json` (`Api:Url`).
+  Não é segredo: esse arquivo vai para o navegador.
 
 - `GET https://localhost:5001/health` responde `{ "status": "ok" }`.
 - Em desenvolvimento, a descrição de todas as rotas fica em
@@ -113,6 +124,41 @@ dotnet test                           # testes (não precisam do banco)
    chamadas esperam) e repetir a chamada (ADR-0003).
 
 Todo erro vem como `{ "mensagem": "..." }`, com o código HTTP do contrato.
+
+## Como o Web (Blazor) está montado
+
+| Pasta / arquivo | O que tem |
+|---|---|
+| `Pages/` | Telas (tabela abaixo) |
+| `Components/` | Partes reutilizáveis: `TelaBase` (erro, sucesso e "ocupado" de toda tela), `Alertas`, `Paginador`, `BotaoConfirmar` (ação importante em 2 cliques, sem janela do navegador), `Etiqueta` (status com cor e texto), `PainelIndicadores` e `CardIndicador` (dashboard), `AvisoFicticio` (rodapé obrigatório), `RedirecionarLogin` |
+| `Layout/` | `MainLayout` (topo com usuário e Sair) e `LayoutSimples` (login) |
+| `Services/` | Um cliente por módulo da API (`AuthApi`, `DashboardApi`, `CadastrosApi.cs`, `OperacaoApi.cs`), o `ApiCredenciaisHandler` e o `EstadoAutenticacao` |
+| `Models/` | Objetos do contrato, perfis fixos e quem vê o quê (`Perfis.cs`), valores fixos, formatos (data em Brasília, R$, CPF) e campos dos formulários |
+
+Telas (todas as obrigatórias do `docs/04`, feitas e testadas em 02/11/2026):
+
+| Endereço | Tela | Quem vê (quem altera) |
+|---|---|---|
+| `/login` | Login com MFA | Público (só funcionários; passageiro é desconectado com aviso) |
+| `/primeiro-acesso` | Funcionário novo cria a senha com o código do e-mail | Público |
+| `/` | Início com o dashboard (4 números) | Todos (dashboard: Ope, Fin, Dir, TI) |
+| `/voos`, `/voos/{id}` | Consulta com filtros e detalhe (status, reservas do voo) | Todos (Ope, TI mudam o status) |
+| `/voos/novo`, `/voos/{id}/editar` | Cadastro e edição de voo | Ope, TI |
+| `/reservas`, `/reservas/nova` | Lista com cancelamento e reserva em 3 passos | Ate, Ope, Adm, Fin, Dir, TI (Ate, TI criam e cancelam) |
+| `/passageiros` | Busca por CPF ou nome | Ate, Adm, TI |
+| `/aeronaves`, `/rotas` | Cadastros | Aeronaves: Ate, Ope, Adm, Dir, TI; rotas: todos (Ope, TI alteram) |
+| `/funcionarios` | Controle de funcionários | Adm, Dir, TI (Adm, TI alteram) |
+| `/administracao` | Bloquear e desbloquear contas | TI |
+
+- **Cookies:** o `ApiCredenciaisHandler` manda os cookies em todo pedido
+  (`BrowserRequestCredentials.Include`). Recebeu 401, chama
+  `/auth/refresh` uma vez só (as outras chamadas esperam) e repete o
+  pedido. Se a renovação falha, volta para o login (ADR-0003).
+- **Quem está logado:** o JavaScript não lê os cookies (`HttpOnly`). O Web
+  guarda só `{ id, nome, perfil }` no `localStorage`, para montar o menu.
+  Não é segredo: quem decide a permissão é sempre a API (RN-16).
+- **Passageiro no Web:** depois do código, se o perfil for `Passageiro`, o
+  Web faz logout e avisa que o acesso é pelo app.
 
 ## O que ainda não está na API (se der tempo)
 

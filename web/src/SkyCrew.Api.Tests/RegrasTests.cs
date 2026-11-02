@@ -144,3 +144,37 @@ public class FormatosTests
     [Fact]
     public void Paginacao_padrao_e_1_e_20() => Assert.Equal(new Paginacao(1, 20), Paginacao.De(null, null));
 }
+
+/// <summary>
+/// Achado na bateria de testes do Web (02/11/2026): num computador em
+/// português, o limite "99999999.99" do preço base não era entendido e a
+/// criação de rota quebrava com 500. A validação tem de funcionar em qualquer idioma.
+/// </summary>
+public class ValidacaoCulturaTests
+{
+    private static bool Valido(decimal? preco, string cultura)
+    {
+        var anterior = System.Globalization.CultureInfo.CurrentCulture;
+        System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo(cultura);
+        try
+        {
+            var dados = new SkyCrew.Api.Contratos.RotaRequest { CidadeOrigem = "Cidade Teste", DestinoId = 1, PrecoBase = preco };
+            var contexto = new System.ComponentModel.DataAnnotations.ValidationContext(dados);
+            return System.ComponentModel.DataAnnotations.Validator.TryValidateObject(dados, contexto, [], validateAllProperties: true);
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = anterior;
+        }
+    }
+
+    [Theory]
+    [InlineData("pt-BR")]
+    [InlineData("en-US")]
+    public void Preco_base_valido_passa_em_qualquer_idioma(string cultura) => Assert.True(Valido(310.50m, cultura));
+
+    [Theory]
+    [InlineData("pt-BR")]
+    [InlineData("en-US")]
+    public void Preco_base_negativo_e_recusado_em_qualquer_idioma(string cultura) => Assert.False(Valido(-5m, cultura));
+}

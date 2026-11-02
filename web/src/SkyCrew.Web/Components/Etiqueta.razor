@@ -1,0 +1,6 @@
+@* Status com cor e texto (a cor nunca é a única informação: acessibilidade). *@
+<span class="@Formatos.ClasseStatus(Status)">@Status</span>
+
+@code {
+    [Parameter, EditorRequired] public string Status { get; set; } = "";
+}

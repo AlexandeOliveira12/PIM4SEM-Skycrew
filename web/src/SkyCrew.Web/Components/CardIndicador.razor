@@ -1,0 +1,15 @@
+@* Um número do dashboard. *@
+<article class="card">
+    <h3>@Titulo</h3>
+    <p class="card-valor">@Valor</p>
+    @if (Detalhe is not null)
+    {
+        <p class="card-detalhe">@Detalhe</p>
+    }
+</article>
+
+@code {
+    [Parameter, EditorRequired] public string Titulo { get; set; } = "";
+    [Parameter, EditorRequired] public string Valor { get; set; } = "";
+    [Parameter] public string? Detalhe { get; set; }
+}

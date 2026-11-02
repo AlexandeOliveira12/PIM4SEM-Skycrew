@@ -1,0 +1,51 @@
+﻿@* Layout das telas internas: topo com o usuário e o botão Sair, conteúdo e rodapé. *@
+@inherits LayoutComponentBase
+@inject AuthApi Auth
+@inject NavigationManager Nav
+
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topo">
+    <a class="marca" href="">SkyCrew</a>
+    @* O menu mostra só o que o perfil pode usar; a API confere de novo em cada chamada. *@
+    <AuthorizeView>
+        <nav aria-label="Menu principal">
+            <NavLink href="" Match="NavLinkMatch.All">Início</NavLink>
+            <NavLink href="voos">Voos</NavLink>
+            <AuthorizeView Roles="@Perfis.VerReservas" Context="_"><NavLink href="reservas">Reservas</NavLink></AuthorizeView>
+            <AuthorizeView Roles="@Perfis.VerPassageiros" Context="_"><NavLink href="passageiros">Passageiros</NavLink></AuthorizeView>
+            <AuthorizeView Roles="@Perfis.VerAeronaves" Context="_"><NavLink href="aeronaves">Aeronaves</NavLink></AuthorizeView>
+            <NavLink href="rotas">Rotas</NavLink>
+            <AuthorizeView Roles="@Perfis.VerFuncionarios" Context="_"><NavLink href="funcionarios">Funcionários</NavLink></AuthorizeView>
+            <AuthorizeView Roles="@Perfis.Administracao" Context="_"><NavLink href="administracao">Administração</NavLink></AuthorizeView>
+        </nav>
+    </AuthorizeView>
+    <AuthorizeView>
+        <Authorized>
+            <div class="usuario">
+                <span>@context.User.Identity?.Name <small>(@PerfilDe(context))</small></span>
+                <button type="button" class="botao botao-secundario" @onclick="SairAsync" disabled="@saindo">Sair</button>
+            </div>
+        </Authorized>
+    </AuthorizeView>
+</header>
+
+<main id="conteudo" class="conteudo" tabindex="-1">
+    @Body
+</main>
+
+<AvisoFicticio />
+
+@code {
+    private bool saindo;
+
+    private static string? PerfilDe(AuthenticationState estado)
+        => estado.User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+
+    private async Task SairAsync()
+    {
+        saindo = true;
+        await Auth.SairAsync();
+        Nav.NavigateTo("login", replace: true);
+    }
+}

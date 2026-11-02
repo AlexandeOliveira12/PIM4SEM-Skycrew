@@ -64,6 +64,15 @@ public class ApiSegurancaTests : IClassFixture<ApiSegurancaTests.Api>
         Assert.Contains("ok", await resposta.Content.ReadAsStringAsync());
     }
 
+    [Fact] // bateria de 02/11/2026: cabeçalhos contra clickjacking e "adivinhação" de tipo
+    public async Task Respostas_trazem_cabecalhos_de_seguranca()
+    {
+        var resposta = await Cliente().GetAsync("/health");
+        Assert.Equal("nosniff", resposta.Headers.GetValues("X-Content-Type-Options").Single());
+        Assert.Equal("DENY", resposta.Headers.GetValues("X-Frame-Options").Single());
+        Assert.Contains("frame-ancestors 'none'", resposta.Headers.GetValues("Content-Security-Policy").Single());
+    }
+
     [Theory] // SEG-03
     [InlineData("/api/v1/reservas")]
     [InlineData("/api/v1/voos")]

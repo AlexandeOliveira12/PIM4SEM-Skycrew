@@ -48,7 +48,10 @@ public sealed class RotaRequest
     public int? DestinoId { get; init; }
 
     [Required(ErrorMessage = "Informe o preço base.")]
-    [Range(typeof(decimal), "0", "99999999.99", ErrorMessage = "Preço base inválido.")]
+    // Limites lidos sempre com ponto (cultura invariável). Sem isso, num computador
+    // em português o .NET não entende "99999999.99" e a rota quebra com 500 (achado em 02/11/2026).
+    [Range(typeof(decimal), "0", "99999999.99", ErrorMessage = "Preço base inválido.",
+        ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
     public decimal? PrecoBase { get; init; }
 }
 
@@ -59,8 +62,13 @@ public sealed record RotaDto(int Id, string CidadeOrigem, int DestinoId, string 
 /// <summary>GET /passageiros/me.</summary>
 public sealed record MeuCadastroDto(int Id, string Nome, string? NomeSocial, string Cpf, string Email);
 
-/// <summary>GET /passageiros e /passageiros/{id}. CPF só com números (ex: "00000000001").</summary>
-public sealed record PassageiroDto(int Id, string Nome, string? NomeSocial, string Cpf, string Email, bool Ativo);
+/// <summary>
+/// GET /passageiros e /passageiros/{id}. CPF só com números (ex: "00000000001").
+/// UsuarioId e StatusConta (02/11/2026, campos novos que não quebram o app):
+/// a tela de administração usa para bloquear ou desbloquear a conta (PATCH /usuarios/{id}/status).
+/// </summary>
+public sealed record PassageiroDto(int Id, string Nome, string? NomeSocial, string Cpf, string Email, bool Ativo,
+    int UsuarioId, string StatusConta);
 
 public sealed class MeuCadastroRequest
 {
@@ -119,7 +127,9 @@ public sealed class FuncionarioAlterarRequest
     public string? Perfil { get; init; }
 }
 
-public sealed record FuncionarioDto(int Id, string Nome, string Cargo, string Matricula, string Email, string Perfil, bool Ativo);
+/// <summary>UsuarioId e StatusConta: ver <see cref="PassageiroDto"/> (02/11/2026).</summary>
+public sealed record FuncionarioDto(int Id, string Nome, string Cargo, string Matricula, string Email, string Perfil, bool Ativo,
+    int UsuarioId, string StatusConta);
 
 // ---------------------------------------------------------------- Usuários (TI)
 

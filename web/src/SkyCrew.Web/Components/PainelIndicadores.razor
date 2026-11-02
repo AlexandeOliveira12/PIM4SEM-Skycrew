@@ -1,0 +1,55 @@
+@* Dashboard obrigatório (corte de 26/10/2026): 4 números, cada um no seu card.
+   Cada card é independente: indicador novo = card novo (docs/04, "Regra de expansão").
+   Operações não recebe a parte financeira e Financeiro não recebe a de operação (RN-16). *@
+@using System.Globalization
+@inject DashboardApi Dashboard
+
+<section aria-labelledby="titulo-painel">
+    <h2 id="titulo-painel">Indicadores do mês <small>(dados fictícios)</small></h2>
+
+    @if (erro is not null)
+    {
+        <p class="alerta alerta-erro" role="alert">@erro</p>
+    }
+    else if (dados is null)
+    {
+        <p class="carregando">Carregando indicadores...</p>
+    }
+    else
+    {
+        <div class="cards">
+            @if (dados.Operacao is { } op)
+            {
+                <CardIndicador Titulo="Voos do dia" Valor="@op.VoosDoDia.ToString(PtBr)" />
+                <CardIndicador Titulo="Voos atrasados ou cancelados" Valor="@op.VoosAtrasadosOuCancelados.ToString(PtBr)" />
+            }
+            @if (dados.Financeiro is { } fin)
+            {
+                <CardIndicador Titulo="Vendas no mês" Valor="@fin.Vendas.ToString(PtBr)" Detalhe="passagens confirmadas" />
+                <CardIndicador Titulo="Receitas no mês" Valor="@fin.Receitas.ToString("C", PtBr)" />
+            }
+        </div>
+    }
+</section>
+
+@code {
+    private static readonly CultureInfo PtBr = new("pt-BR");
+    private DashboardDto? dados;
+    private string? erro;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            dados = await Dashboard.ObterAsync();
+        }
+        catch (FalhaApi falha)
+        {
+            erro = falha.Message;
+        }
+        catch (HttpRequestException)
+        {
+            erro = FalhaApi.SemConexao;
+        }
+    }
+}

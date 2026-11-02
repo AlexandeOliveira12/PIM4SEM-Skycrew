@@ -1,0 +1,169 @@
+@* Cadastro de rotas (backlog item 6). Vê: todos os funcionários. Altera: Ope, TI.
+   Mudar o preço base não muda o valor das reservas já feitas (RN-07). *@
+@page "/rotas"
+@attribute [Authorize(Roles = Perfis.VerReservas)]
+@inherits TelaBase
+@inject RotasApi Api
+
+<PageTitle>Rotas - SkyCrew</PageTitle>
+
+<div class="titulo-tela">
+    <h1 tabindex="-1">Rotas</h1>
+    <AuthorizeView Roles="@Perfis.EditarOperacao">
+        @if (!formAberto)
+        {
+            <button type="button" class="botao botao-auto" @onclick="Nova">Nova rota</button>
+        }
+    </AuthorizeView>
+</div>
+
+<Alertas Erro="@Erro" Sucesso="@Sucesso" />
+
+@if (formAberto)
+{
+    <section class="cartao" aria-labelledby="titulo-form">
+        <h2 id="titulo-form">@(editandoId is null ? "Nova rota" : "Editar rota")</h2>
+        <EditForm Model="form" OnValidSubmit="SalvarAsync" FormName="rota">
+            <DataAnnotationsValidator />
+            <div class="grade-form">
+                <div>
+                    <label for="origem">Cidade de origem</label>
+                    <InputText id="origem" @bind-Value="form.CidadeOrigem" maxlength="100" placeholder="ex: São Paulo" />
+                    <ValidationMessage For="() => form.CidadeOrigem" />
+                </div>
+                <div>
+                    <label for="destino">Destino</label>
+                    <InputSelect id="destino" @bind-Value="form.DestinoId">
+                        <option value="">Escolha...</option>
+                        @foreach (var d in destinos)
+                        {
+                            <option value="@d.Id">@d.Cidade</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => form.DestinoId" />
+                </div>
+                <div>
+                    <label for="preco">Preço base (R$, fictício)</label>
+                    <InputNumber id="preco" @bind-Value="form.PrecoBase" step="0.01" min="0" placeholder="ex: 299.90" />
+                    <ValidationMessage For="() => form.PrecoBase" />
+                </div>
+            </div>
+            @if (editandoId is not null)
+            {
+                <p class="dica">Mudar o preço não muda o valor das reservas já feitas (RN-07).</p>
+            }
+            <div class="acoes-form">
+                <button type="submit" class="botao botao-auto" disabled="@Ocupado">Salvar</button>
+                <button type="button" class="botao-secundario" @onclick="() => formAberto = false">Cancelar</button>
+            </div>
+        </EditForm>
+    </section>
+}
+
+<div class="filtros">
+    <label class="checkbox"><InputCheckbox @bind-Value="verInativas" @bind-Value:after="CarregarAsync" /> Mostrar desativadas</label>
+</div>
+
+@if (lista is null)
+{
+    <p class="carregando">Carregando...</p>
+}
+else if (lista.Count == 0)
+{
+    <p>Nenhuma rota @(verInativas ? "desativada" : "ativa").</p>
+}
+else
+{
+    <div class="tabela-rolagem">
+        <table class="tabela">
+            <caption>Rotas @(verInativas ? "desativadas" : "ativas") (dados fictícios)</caption>
+            <thead>
+                <tr><th scope="col">Origem</th><th scope="col">Destino</th><th scope="col">Preço base</th><th scope="col">Ações</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var r in lista)
+                {
+                    <tr>
+                        <td>@r.CidadeOrigem</td>
+                        <td>@r.CidadeDestino</td>
+                        <td>@Formatos.Dinheiro(r.PrecoBase)</td>
+                        <td class="acoes-linha">
+                            <AuthorizeView Roles="@Perfis.EditarOperacao" Context="_">
+                                <button type="button" class="botao-secundario" @onclick="() => Editar(r)">Editar</button>
+                                @if (r.Ativo)
+                                {
+                                    <BotaoConfirmar Texto="Desativar" Pergunta="@($"Desativar {r.CidadeOrigem} - {r.CidadeDestino}?")"
+                                                    Desabilitado="@Ocupado" AoConfirmar="() => AlterarAtivoAsync(r, false)" />
+                                }
+                                else
+                                {
+                                    <button type="button" class="botao-secundario" disabled="@Ocupado" @onclick="() => AlterarAtivoAsync(r, true)">Reativar</button>
+                                }
+                            </AuthorizeView>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<RotaDto>? lista;
+    private IReadOnlyList<DestinoDto> destinos = [];
+    private RotaFormulario form = new();
+    private int? editandoId;
+    private bool formAberto;
+    private bool verInativas;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CarregarAsync();
+        await ExecutarAsync(async () => destinos = await Api.ListarDestinosAsync());
+    }
+
+    private async Task CarregarAsync()
+    {
+        lista = null;
+        if (!await ExecutarAsync(async () => lista = await Api.ListarAsync(!verInativas)))
+            lista = [];
+    }
+
+    private void Nova()
+    {
+        LimparMensagens();
+        form = new RotaFormulario();
+        editandoId = null;
+        formAberto = true;
+    }
+
+    private void Editar(RotaDto r)
+    {
+        LimparMensagens();
+        form = new RotaFormulario { CidadeOrigem = r.CidadeOrigem, DestinoId = r.DestinoId, PrecoBase = r.PrecoBase };
+        editandoId = r.Id;
+        formAberto = true;
+    }
+
+    private async Task SalvarAsync()
+    {
+        var id = editandoId;
+        var ok = await ExecutarAsync(async () =>
+        {
+            if (id is null) await Api.CriarAsync(form);
+            else await Api.AlterarAsync(id.Value, form);
+        }, id is null ? "Rota cadastrada." : "Rota alterada.");
+
+        if (ok)
+        {
+            formAberto = false;
+            await RecarregarMantendoMensagemAsync(CarregarAsync);
+        }
+    }
+
+    private async Task AlterarAtivoAsync(RotaDto r, bool ativo)
+    {
+        if (await ExecutarAsync(() => Api.AlterarAtivoAsync(r.Id, ativo), ativo ? "Rota reativada." : "Rota desativada."))
+            await RecarregarMantendoMensagemAsync(CarregarAsync);
+    }
+}
