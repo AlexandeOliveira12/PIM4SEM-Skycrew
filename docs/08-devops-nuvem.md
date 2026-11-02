@@ -49,6 +49,35 @@ Arquivos em `devops/docker/` (ADR-0005):
   Os valores locais ficam em um arquivo `.env` que não é compartilhado; um
   `.env.exemplo` mostra os nomes, com valores fictícios.
 
+**Como ficou (02/11/2026, feito pelo Alexandre, 2ª pessoa, com o Claude):**
+
+| Serviço | Imagem | Endereço | O que faz |
+|---|---|---|---|
+| `db` | SQL Server 2022 CU27 (versão fixa pelo digest) | `127.0.0.1:1433` | Banco, com os dados num volume (`skycrew-dados`) |
+| `mail` | Mailpit `v1.32.0` | `http://localhost:8025` | Caixa de e-mail falsa: recebe os códigos do MFA |
+| `api` | `skycrew-api` (`Dockerfile.api`) | `https://localhost:5001` | API REST; espera o banco ficar pronto para subir |
+| `web` | `skycrew-web` (`Dockerfile.web`, nginx 1.30) | `https://localhost:5002` | Telas do Blazor e cabeçalhos de segurança |
+
+- **Imagens em 2 estágios:** um estágio com o SDK do .NET compila; a imagem
+  final leva só o necessário para rodar (runtime do ASP.NET para a API,
+  nginx para o Web). A API roda com um usuário sem privilégio de
+  administrador (Microsoft, 2026, R57).
+- **HTTPS:** a API e o Web usam o certificado de desenvolvimento do .NET,
+  exportado para uma pasta fora do repositório pelo
+  `certificado-exportar.sh` e montado só para leitura (R58).
+- **Saúde:** cada serviço tem uma checagem (`healthcheck`). A API só sobe
+  com o banco "healthy" e o Web só sobe com a API "healthy".
+- **Cabeçalhos de segurança no Web:** o nginx manda `X-Frame-Options`,
+  `X-Content-Type-Options`, `Referrer-Policy` e CSP (OWASP, 2026, R59), e
+  manda para `https://` quem abrir com `http://`.
+- **Versões:** nenhuma imagem `latest` (SEG-44). O nginx é da linha estável
+  1.30, que corrige as falhas publicadas até 02/11/2026; a 1.27 era afetada
+  por 4 delas (NGINX, 2026, R56).
+- **Rede:** todas as portas presas em `127.0.0.1`: só o próprio computador
+  acessa.
+
+Passo a passo para subir: comentário no topo do `docker-compose.yml`.
+
 ## Pipeline CI/CD
 
 Escopo decidido em 12/10/2026 (`project-management/backlog.md`):
@@ -60,8 +89,18 @@ Escopo decidido em 12/10/2026 (`project-management/backlog.md`):
   e um arquivo de pipeline pronto para o repositório remoto (ex: GitHub
   Actions), ativado quando o Alexandre subir o repositório.
 
-_(escrever o nome do script e o que ele faz, passo a passo, ex:
-"devops/ci-cd/pipeline.ps1: dotnet build, dotnet test, flutter analyze")_
+**Script (02/11/2026):** `devops/ci-cd/pipeline.sh`. Roda com
+`bash devops/ci-cd/pipeline.sh` e para no primeiro erro:
+
+1. Compila a API e o Web, tratando aviso como erro.
+2. Roda os testes automáticos da API (79 em 02/11/2026).
+3. Procura pacotes com falha de segurança conhecida (SEG-19).
+4. Confere se o `docker-compose.yml` está certo.
+5. Se o app Flutter existir: `flutter analyze` e `flutter test`.
+6. Com `--imagens`: cria as imagens da API e do Web.
+
+Resultado em 02/11/2026: "PIPELINE OK" (o passo 5 foi pulado porque o app
+ainda não existe).
 
 ## Monitoramento
 

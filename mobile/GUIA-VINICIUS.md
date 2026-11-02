@@ -6,6 +6,28 @@
 > e as datas. O conteúdo de verdade continua nos arquivos citados aqui.
 > Se algo aqui divergir de um desses arquivos, **o arquivo citado vale**.
 
+## 0. Novidades de 02/11/2026 (ler primeiro)
+
+1. **A API mudou, sem quebrar nada do app.** Ler em
+   `../docs/api-contract.md` a parte **"Acréscimos de 02/11/2026"** (fim da
+   seção "Notas da implementação"):
+   - `GET /passageiros` e `GET /funcionarios` agora trazem também
+     `usuarioId` e `statusConta`;
+   - mudar a própria conta (desativar ou trocar o perfil) responde 409;
+   - toda resposta da API traz cabeçalhos de segurança
+     (`X-Frame-Options`, `X-Content-Type-Options`, CSP).
+   Se o app usa um mock, acrescente os dois campos novos nele.
+   Dúvida ou discordância: falar com o Alexandre antes de mudar o contrato.
+2. **O Web (Blazor) ficou pronto** em `../web/src/SkyCrew.Web`
+   (`https://localhost:5002`), com todas as telas obrigatórias testadas
+   (resultados em `../docs/10-seguranca.md`, seção 5).
+3. **O Docker e o pipeline já estão prontos (itens 20 e 21).** O
+   Alexandre assumiu essa parte para você focar **só no mobile**. O
+   `docker compose` agora sobe também a API e o Web; o pipeline é o
+   `../devops/ci-cd/pipeline.sh`. Como rodar: seção 9. O que continua com
+   você em DevOps: a proposta de nuvem e o texto do `../docs/08` (seção 6,
+   decisão 5).
+
 ## 1. Para o Claude do Vinícius: ordem de leitura
 
 Antes de qualquer tarefa, ler nesta ordem:
@@ -100,9 +122,9 @@ nunca travessão longo; frases curtas e objetivas; placeholder no formato
 **Ainda não existe:**
 
 - Nenhuma linha do app Flutter (`mobile/lib/` está vazia).
-- Dockerfiles da API e do Web (o compose ainda não sobe a API).
-- Script de CI em `../devops/ci-cd/` (pasta vazia).
-- Site Blazor (o Alexandre começa em 29/10/2026).
+- ~~Dockerfiles da API e do Web~~ e ~~script de CI~~: prontos em 02/11/2026
+  (seção 0).
+- ~~Site Blazor~~ pronto em 02/11/2026 (ver seção 0).
 
 No Notion (Cronograma), todas as suas tarefas a partir da 2.1 estão "Not
 started" e com a data já vencida. Atualizar o status lá conforme for
@@ -140,12 +162,9 @@ der tempo** (`../project-management/backlog.md`).
 5. Item 22 - Sincronização mínima: recarregar ao abrir a tela e ao puxar
    para baixo.
 
-**DevOps - Obrigatório:**
-
-6. Item 20 - Terminar o ambiente em containers: `Dockerfile.api` (e depois
-   `Dockerfile.web`) e os serviços `api` e `web` no `docker-compose.yml`.
-7. Item 21 - Script em `../devops/ci-cd/` que compila e roda os testes (ex:
-   `dotnet test` da API e `flutter test` do app).
+**DevOps - Obrigatório:** ~~itens 20 e 21~~ feitos pelo Alexandre em
+02/11/2026 (Docker com API e Web, e `../devops/ci-cd/pipeline.sh`). Para
+você fica só o texto da proposta de nuvem no `../docs/08`.
 
 **Relatório:** `../docs/05` (Etapa 5) e `../docs/08` (Etapa 8). O Alexandre
 monta o documento final com esse conteúdo.
@@ -172,31 +191,45 @@ O período depois de 31/10 é para revisão, não para terminar funcionalidade
 
 ## 9. Como rodar o ambiente na sua máquina
 
-Instalar (você mesmo): Docker Desktop, .NET 10 SDK, Flutter e Android
-Studio (emulador).
+Atualizado em 02/11/2026: a API e o Web também rodam no Docker. Não precisa
+mais de `dotnet run` nem de `user-secrets` para usar a API.
 
-1. Clonar o repositório e ligar os guardrails (seção 10). Criar o seu `.env` (seção 12).
-2. Em `devops/docker`: copiar `.env.exemplo` para `.env` e trocar as senhas
-   (o `.env` nunca vai para o Git).
-3. `docker compose up -d` e, **só na primeira vez**, `./banco-inicializar.sh`.
-4. Guardar as 3 chaves da API com `dotnet user-secrets`
-   (`../web/src/README.md`, seção "Configuração"). A senha da conexão é a do
-   login `skycrew_app` no seu `.env`.
-5. `dotnet run --project web/src/SkyCrew.Api` e abrir
-   `https://localhost:5001/health` (resposta `{"status":"ok"}`).
-6. No app (emulador): base `https://10.0.2.2:5001/api/v1`.
-7. Entrar com uma conta de teste (`../database/CLAUDE.md`); o código do MFA
-   chega no Mailpit, `http://localhost:8025`.
+Instalar (você mesmo): Docker Desktop, .NET 10 SDK (para o certificado e o
+pipeline), Flutter e Android Studio (emulador).
+
+Primeira vez (dentro de `../devops/docker`):
+
+1. Clonar o repositório e ligar os guardrails (seção 10).
+2. Copiar `.env.exemplo` para `.env` e preencher: as 2 senhas do banco, as
+   2 chaves da API (cada uma com `openssl rand -base64 48`) e a pasta do
+   certificado (passo 4). O `.env` nunca vai para o Git (seção 12).
+3. `dotnet dev-certs https --trust` (abre uma janela do Windows: "Sim").
+4. `./certificado-exportar.sh` e copiar para o `.env` a linha
+   `SKYCREW_CERTS_DIR=...` que ele mostra no final.
+5. `docker compose up -d --build` (a primeira vez baixa as imagens e demora).
+6. `./banco-inicializar.sh` (só na primeira vez: tabelas e dados de teste).
+7. `docker ps`: os 4 (`skycrew-db`, `skycrew-mail`, `skycrew-api`,
+   `skycrew-web`) devem aparecer como "healthy".
+
+No dia a dia:
+
+- Ligar: `docker compose up -d`. Desligar: `docker compose stop`.
+  **Nunca** `docker compose down -v` (o `-v` apaga o banco).
+- API: `https://localhost:5001/health` responde `{"status":"ok"}`.
+  Descrição das rotas (para o mock): `https://localhost:5001/openapi/v1.json`.
+- No app (emulador): base `https://10.0.2.2:5001/api/v1`.
+- Web: `https://localhost:5002`. E-mails do MFA: `http://localhost:8025`.
+- Entrar com uma conta de teste (`../database/CLAUDE.md`).
+- Antes de enviar código: `bash devops/ci-cd/pipeline.sh` (da raiz do
+  repo). Quando o app existir, ele também roda `flutter analyze` e
+  `flutter test`.
 
 Cuidados:
 
-- Na conexão use `127.0.0.1,1433`, não `localhost` (o Windows tenta IPv6).
+- No SSMS, conectar em `127.0.0.1,1433`, não `localhost` (o Windows tenta IPv6).
 - As datas dos voos de teste são calculadas no dia em que o
   `banco-inicializar.sh` roda e vão "vencendo". Para testar regras de
-  horário, criar voos novos pela API com um usuário Operações ou
-  Administrador.
-- Para desligar: `docker compose stop`. **Nunca** `docker compose down -v`
-  (o `-v` apaga o banco).
+  horário, criar voos novos pelo Web (perfil Operações ou Administrador).
 
 ## 10. Git e guardrails: como trabalhar sem sobrescrever
 

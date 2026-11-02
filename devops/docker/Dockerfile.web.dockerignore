@@ -1,0 +1,6 @@
+# Só o código do Web e a configuração do nginx entram no build (Dockerfile.web).
+*
+!web/src/SkyCrew.Web/
+!devops/docker/nginx-web.conf
+**/bin/
+**/obj/

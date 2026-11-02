@@ -13,6 +13,24 @@ resumo voltado ao relatório. Guia de início do Vinícius (mobile + DevOps):
 - `docker/` - Dockerfiles e definições de containers
 - `ci-cd/` - pipeline de integração e entrega contínua
 
+## Situação (02/11/2026)
+
+**Itens 20 (containers) e 21 (pipeline mínimo) prontos**, feitos pelo
+Alexandre (2ª pessoa) com o Claude para o Vinícius focar no mobile:
+
+- `docker/docker-compose.yml` sobe `db`, `mail`, `api` e `web`; passo a
+  passo no comentário do topo do arquivo.
+- `docker/Dockerfile.api`, `docker/Dockerfile.web` (nginx 1.30 com
+  cabeçalhos de segurança, `nginx-web.conf`) e um `.dockerignore` para cada.
+- `docker/certificado-exportar.sh`: certificado HTTPS para os containers.
+- `ci-cd/pipeline.sh`: compila, testa, procura pacotes com falha, confere o
+  compose e, quando o app existir, roda os testes do Flutter.
+- SEG-40 a SEG-44 testados (`../docs/10-seguranca.md`, seção 5).
+
+Falta nesta frente: escolher o provedor da proposta de nuvem e escrever o
+resto do `../docs/08` (arquitetura em nuvem, serviços, monitoramento,
+escalabilidade). Item 24 (pipeline completo) é "se der tempo".
+
 ## Dependências
 
 - Depende das ADRs em `../architecture/decisions/` (Isaak, 4ª pessoa). Evoluir em

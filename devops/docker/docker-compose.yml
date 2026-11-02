@@ -1,26 +1,36 @@
-# SkyCrew - ambiente local em containers (ADR-0005)
+# SkyCrew - ambiente local em containers (ADR-0005, backlog item 20)
 # Sistema acadêmico (PIM IV - UNIP). Todos os dados são fictícios.
 #
-# Hoje sobem só o banco (db) e a caixa de e-mail falsa (mail).
-# A API e o Web entram aqui quando os Dockerfiles existirem (backlog item 20).
+# Sobem 4 serviços: db (SQL Server), mail (Mailpit), api (SkyCrew.Api) e
+# web (SkyCrew.Web no nginx). Tudo só em 127.0.0.1: ninguém de fora acessa.
 #
-# Uso (dentro de devops/docker):
-#   1. copiar .env.exemplo para .env e trocar as senhas
-#   2. docker compose up -d
-#   3. ./banco-inicializar.sh   (cria tabelas, procedures, login da API e dados de teste)
+# Primeira vez em cada computador (dentro de devops/docker):
+#   1. copiar .env.exemplo para .env e preencher (senhas, chaves e a pasta do certificado)
+#   2. dotnet dev-certs https --trust      (certificado HTTPS confiável no Windows)
+#   3. ./certificado-exportar.sh           (copia o certificado para a API e o Web usarem)
+#   4. docker compose up -d --build        (cria as imagens e sobe tudo)
+#   5. ./banco-inicializar.sh              (só na primeira vez: tabelas, procedures e dados de teste)
+#
+# Depois disso, no dia a dia:
+#   docker compose up -d       liga tudo         (Web: https://localhost:5002, API: https://localhost:5001)
+#   docker compose stop        desliga tudo      (NUNCA "down -v": o -v apaga o banco)
+#   docker compose up -d --build api web         recria a API e o Web depois de mudar o código
 
 name: skycrew
 
 services:
   db:
-    image: mcr.microsoft.com/mssql/server:2022-latest
+    # Versão fixa (SEG-44): SQL Server 2022 CU27 (16.0.4305.5), Ubuntu 22.04.
+    # Fixada pelo digest da imagem usada desde 28/10/2026. Para atualizar: trocar
+    # por uma etiqueta nova, ex: mcr.microsoft.com/mssql/server:2022-CU28-ubuntu-22.04
+    image: mcr.microsoft.com/mssql/server@sha256:cf8f0ab2ebe61feec2eed2629061a07d247f791c2a8ddda74a4ac9f06a291718
     container_name: skycrew-db
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: "Developer"
       MSSQL_SA_PASSWORD: ${SKYCREW_DB_SA_SENHA:?falta SKYCREW_DB_SA_SENHA no .env}
     ports:
-      - "127.0.0.1:1433:1433"     # só a própria máquina acessa. No SSMS e na API usar "127.0.0.1,1433" (com "localhost" o Windows tenta IPv6 e é recusado)
+      - "127.0.0.1:1433:1433"     # só a própria máquina acessa. No SSMS usar "127.0.0.1,1433" (com "localhost" o Windows tenta IPv6 e é recusado)
     volumes:
       - skycrew-dados:/var/opt/mssql
       - ../../database:/database:ro   # scripts do banco, só leitura
@@ -32,11 +42,66 @@ services:
       start_period: 20s
 
   mail:
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:v1.32.0     # versão fixa (SEG-44)
     container_name: skycrew-mail
     ports:
       - "127.0.0.1:1025:1025"     # SMTP: a API manda o código do segundo fator aqui
       - "127.0.0.1:8025:8025"     # caixa de e-mail no navegador: http://localhost:8025
+
+  api:
+    build:
+      context: ../..                          # raiz do repositório
+      dockerfile: devops/docker/Dockerfile.api
+    image: skycrew-api
+    container_name: skycrew-api
+    depends_on:
+      db:
+        condition: service_healthy
+      mail:
+        condition: service_started
+    environment:
+      # Development deixa ligada a descrição das rotas (/openapi/v1.json), usada pelo mobile.
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: https://+:5001
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /certs/localhost.pem
+      ASPNETCORE_Kestrel__Certificates__Default__KeyPath: /certs/localhost.key
+      # Dentro do Docker o banco e o e-mail se chamam pelo nome do serviço (db, mail).
+      ConnectionStrings__SkyCrew: "Server=db,1433;Database=SkyCrew;User Id=skycrew_app;Password=${SKYCREW_DB_APP_SENHA:?falta SKYCREW_DB_APP_SENHA no .env};TrustServerCertificate=True"
+      Jwt__Chave: ${SKYCREW_JWT_CHAVE:?falta SKYCREW_JWT_CHAVE no .env}
+      Mfa__ChaveHmac: ${SKYCREW_MFA_CHAVE:?falta SKYCREW_MFA_CHAVE no .env}
+      Email__Host: mail
+      Email__Porta: "1025"
+      Cors__OrigemWeb: https://localhost:5002
+    ports:
+      - "127.0.0.1:5001:5001"     # API. No emulador Android: https://10.0.2.2:5001
+    volumes:
+      - ${SKYCREW_CERTS_DIR:?falta SKYCREW_CERTS_DIR no .env (rodar ./certificado-exportar.sh)}:/certs:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsk", "https://localhost:5001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  web:
+    build:
+      context: ../..
+      dockerfile: devops/docker/Dockerfile.web
+    image: skycrew-web
+    container_name: skycrew-web
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5002:5002"     # telas do Web: https://localhost:5002
+    volumes:
+      - ${SKYCREW_CERTS_DIR:?falta SKYCREW_CERTS_DIR no .env (rodar ./certificado-exportar.sh)}:/certs:ro
+    healthcheck:
+      # 127.0.0.1 e não "localhost": dentro do container "localhost" vira IPv6 e o nginx escuta só IPv4.
+      test: ["CMD", "wget", "-q", "--spider", "--no-check-certificate", "https://127.0.0.1:5002/"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
 
 volumes:
   skycrew-dados:

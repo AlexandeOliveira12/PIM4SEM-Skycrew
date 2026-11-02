@@ -1,0 +1,5 @@
+# Só o código da API entra no build (Dockerfile.api). Nada de .env, bin/ ou obj/.
+*
+!web/src/SkyCrew.Api/
+**/bin/
+**/obj/
