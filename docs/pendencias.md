@@ -30,13 +30,27 @@ Notion e repo alinhados; commits enviados (push com liberação, `LOG.md`).
 `devops/docker` (a API e o Web agora sobem juntos, não precisa mais de
 `dotnet run`).
 
+**Atualização de 02/11 (noite):** o Vinícius (3ª pessoa) terminou o app
+(itens 5, 7, 8, 10, 16 e 22; 17 só a parte do app). Revisão completa feita
+e Notion atualizado pelo Claude (ver `LOG.md`). Todos os obrigatórios de
+código estão prontos; o risco agora é o relatório.
+
 **Continuar, nesta ordem:**
 
-- [ ] **Acompanhar o Vinícius (3ª pessoa) no mobile:** o Alexandre avisou
-      em 02/11 para ele ler a seção 0 do `mobile/GUIA-VINICIUS.md` e começar
-      o app (itens 5, 8, 7, 10 e 22). É o maior risco até 06/11.
-- [ ] **Combinar com o grupo** um prazo realista para o mobile dentro do
-      Buffer 1 (até 06/11).
+- [x] ~~Acompanhar o Vinícius no mobile~~ - feito em 02/11.
+- [x] ~~Item 25 (segurança)~~ - feito em 02/11 (noite): todos os SEG
+      registrados no `docs/10`, seção 5. Só o SEG-52 (conferir os prints)
+      fica para a montagem do relatório.
+- [x] ~~`docs/06` e ADR-0002~~ - escritos e aprovados pelo Alexandre em
+      02/11 (noite); Cronograma "2.2 - Documentar a Etapa 6" "Done".
+- [ ] **Isaak (4ª pessoa):** confirmar se "2.1 - schema.sql" e "2.2 -
+      Triggers" podem ir para "Done" (scripts rodando e SEG-30 a 34 OK).
+- [ ] **Push com liberação:** `docs/06` e o ADR-0002 são da área do Isaak.
+      Combinar com o grupo; o Alexandre roda a liberação ele mesmo
+      (`CLAUDE.md`, seção "Liberação") e registra no `LOG.md`.
+- [ ] **Voos de teste para a apresentação:** as datas da carga de teste
+      vencem; criar voos novos pela API (ou pelo Web) perto da data da
+      apresentação, sempre fictícios (ex: SKY-1009).
 - [ ] **Relatório:** começar a montagem do documento final
       (`final-document/`) e a Introdução (Cronograma 3.1 e 3.2, do Alexandre).
 - [ ] **Se der tempo, nesta ordem:** troca de senha (23), cadastro de

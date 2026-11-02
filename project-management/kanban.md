@@ -14,14 +14,13 @@ Espelho atualizado em 02/11/2026.
 
 ## A fazer
 
-- 5, 7, 8, 10, 11, 13, 16 a 19 e 22 a 24 (obrigatórios primeiro; ver a coluna Escopo
-  do `backlog.md`; 11, 13 e 16 viraram "se der tempo" em 26/10/2026)
+- 11, 13, 18, 19, 23 e 24 (todos "se der tempo"; se não forem feitos, entram
+  no relatório como evolução futura)
 
 ## Em andamento
 
-- 25 - Verificações de segurança: parte Web feita e registrada em 02/11/2026
-  (`docs/10`, seção 5); faltam mobile (SEG-20 a 25) e DevOps (SEG-40 a 44)
-
+- 17 - Cultura do destino: parte do app pronta em 02/11/2026 (Vinícius);
+  falta a edição no Web e o `PUT /destinos` na API (Alexandre)
 ## Em revisão
 
 ## Concluído
@@ -36,3 +35,11 @@ Espelho atualizado em 02/11/2026.
 - 20 e 21 - Docker com os 4 serviços e pipeline mínimo
   (`devops/ci-cd/pipeline.sh`) - concluídos em 02/11/2026 pelo Alexandre,
   para o Vinícius focar no mobile
+- 5, 7, 8, 10 e 22 - app Flutter (login com MFA, consulta de voo e status,
+  cadastro com segundo fator, reserva e sincronização mínima) - concluídos
+  em 02/11/2026 pelo Vinícius
+- 16 - Aviso de direitos do passageiro no app - concluído em 02/11/2026
+  pelo Vinícius
+- 25 - Verificações de segurança - concluído em 02/11/2026: todas as
+  verificações do sistema registradas no `docs/10`, seção 5. Só o SEG-52
+  (prints do relatório) fica para a montagem do relatório
