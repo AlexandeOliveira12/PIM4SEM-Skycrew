@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../../core/api/falha_api.dart';
 import '../../../core/formatos.dart';
+import '../../reservas/reserva.dart';
+import '../../reservas/reservas_servico.dart';
 import '../voo.dart';
 import '../voos_servico.dart';
 import 'status_voo.dart';
@@ -112,7 +114,101 @@ class _TelaVooDetalheState extends State<TelaVooDetalhe> {
       const SizedBox(height: 8),
       Text('Horários de Brasília. Puxe para baixo para atualizar o status.',
           style: tema.textTheme.bodySmall),
+      const SizedBox(height: 24),
+      if (voo.aceitaReserva(DateTime.now()))
+        FilledButton.icon(
+          onPressed: () => _reservar(voo),
+          icon: const Icon(Icons.confirmation_number_outlined),
+          label: const Text('Reservar'),
+        )
+      else
+        Text(
+          'Este voo não aceita reservas agora (lotado, encerrado ou '
+          'cancelado).',
+          textAlign: TextAlign.center,
+          style: tema.textTheme.bodyMedium,
+        ),
     ];
+  }
+
+  /// Item 10: escolhe a forma de pagamento (fictícia) e confirma.
+  Future<void> _reservar(VooDetalhe voo) async {
+    final forma = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => _EscolherPagamento(voo),
+    );
+    if (forma == null || !mounted) return;
+
+    final mensageiro = ScaffoldMessenger.of(context);
+    try {
+      await context.read<ReservasServico>().reservar(voo.id, forma);
+      mensageiro.showSnackBar(const SnackBar(
+        content: Text('Reserva confirmada! Veja em "Minhas reservas".'),
+      ));
+      _carregar();
+    } on FalhaApi catch (e) {
+      mensageiro.showSnackBar(SnackBar(content: Text(e.mensagem)));
+    }
+  }
+}
+
+class _EscolherPagamento extends StatefulWidget {
+  const _EscolherPagamento(this.voo);
+
+  final VooDetalhe voo;
+
+  @override
+  State<_EscolherPagamento> createState() => _EscolherPagamentoState();
+}
+
+class _EscolherPagamentoState extends State<_EscolherPagamento> {
+  String _forma = formasPagamento.first;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final voo = widget.voo;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Reservar ${voo.numero}', style: tema.textTheme.titleLarge),
+            const SizedBox(height: 4),
+            Text('${voo.origem} → ${voo.destino}, '
+                '${formatarDataHora(voo.partida)}'),
+            const SizedBox(height: 16),
+            Text('Forma de pagamento (fictícia)',
+                style: tema.textTheme.titleSmall),
+            RadioGroup<String>(
+              groupValue: _forma,
+              onChanged: (v) => setState(() => _forma = v!),
+              child: Column(
+                children: [
+                  for (final forma in formasPagamento)
+                    RadioListTile<String>(
+                      value: forma,
+                      title: Text(forma),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text('Total: ${formatarDinheiro(voo.precoBase)} (valor fictício)',
+                style: tema.textTheme.titleMedium),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(_forma),
+              child: const Text('Confirmar reserva'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

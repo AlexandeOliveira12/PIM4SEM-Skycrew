@@ -12,6 +12,7 @@ import 'features/auth/telas/tela_cadastro.dart';
 import 'features/auth/telas/tela_codigo.dart';
 import 'features/auth/telas/tela_login.dart';
 import 'features/inicio/tela_inicio.dart';
+import 'features/reservas/reservas_servico.dart';
 import 'features/voos/voos_servico.dart';
 
 Future<void> main() async {
@@ -26,6 +27,7 @@ Future<void> main() async {
       providers: [
         Provider<ClienteApi>.value(value: api),
         Provider<VoosServico>(create: (_) => VoosServico(api)),
+        Provider<ReservasServico>(create: (_) => ReservasServico(api)),
         ChangeNotifierProvider<Sessao>.value(value: sessao),
       ],
       child: const SkyCrewApp(),

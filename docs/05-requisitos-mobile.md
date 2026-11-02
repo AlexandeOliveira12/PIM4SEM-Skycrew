@@ -35,15 +35,16 @@ marcadas com **(se der tempo)** só são feitas depois de todas as outras.
 
 ## Fluxo de navegação
 
-Situação em 02/11/2026 (itens 5, 7 e 8):
+Situação em 02/11/2026 (itens 5, 7, 8 e 10):
 
 - Abrir o app -> sessão guardada? Sim: Início (aba Voos). Não: Login.
 - Login -> Código de acesso (8 caracteres) -> Início.
 - Login -> Criar conta -> Confirmar cadastro (código) -> Início.
 - Início, aba Voos: busca (origem, destino, data) -> Detalhe e status do voo.
-- Início, aba Minhas reservas -> _(completar com o item 10, ex: "Minhas
-  reservas -> Detalhe da reserva -> Cancelar (RN-08)" e "Detalhe do voo ->
-  Reservar -> Minhas reservas")_
+- Detalhe do voo -> Reservar -> forma de pagamento (fictícia) -> reserva
+  confirmada (aparece em Minhas reservas).
+- Início, aba Minhas reservas -> Cancelar -> confirmação -> reserva
+  `Cancelada` (ou a mensagem da RN-08, quando faltam menos de 24 h).
 - Sair (qualquer tela do Início) -> Login.
 - No cadastro e no código, o "voltar" do Android volta para o Login.
 
@@ -104,6 +105,28 @@ fictícios) de `Atrasado` para `Embarque`, e o app mostrou o novo status
 depois de puxar a tela para baixo. As datas chegam em UTC e o app mostra o
 horário de Brasília.
 
+**Feito em 02/11/2026 (reservas):** a aba Minhas reservas busca de novo
+toda vez que é aberta e ao puxar para baixo; depois de reservar, o detalhe
+do voo recarrega e mostra um lugar livre a menos.
+
+## Reserva pelo app (item 10)
+
+O passageiro reserva para si mesmo no detalhe do voo. O botão Reservar só
+aparece quando o voo aceita reserva (RN-04: `Programado` ou `Atrasado`, com
+partida no futuro; RN-05: com lugar livre); a API confere tudo de novo. O
+passageiro escolhe a forma de pagamento (Pix, Cartão de crédito ou Cartão de
+débito, todas fictícias, sem dado de cartão) e vê o valor, que é o preço
+base da rota (RN-07, valor fictício). Uma segunda reserva no mesmo voo é
+recusada com a mensagem da API (RN-06).
+
+Em Minhas reservas, cada reserva mostra voo, rota, partida, valor, forma de
+pagamento e status. O botão Cancelar aparece nas reservas `Confirmada`, sem
+check-in e antes da partida, e pede confirmação. O prazo de 24 h (RN-08) é
+conferido pela API: com menos de 24 h, o app mostra a mensagem dela, que
+orienta a falar com o atendimento. Testado no emulador com a passageira
+fictícia Ana Teste Souza: reserva do SKY-1002, segunda reserva recusada,
+cancelamento do SKY-1006 recusado (menos de 24 h) e do SKY-1001 aceito.
+
 _(escrever as melhorias, se der tempo, ex: "atualiza o status do voo a cada 30
 segundos" ou "guarda a última consulta para ver sem internet")_
 
@@ -123,5 +146,7 @@ Situação em 02/11/2026:
 - `GET /voos` - lista de voos com filtros (origem, destino, data) e páginas.
 - `GET /voos/{id}` - detalhe e status do voo (rota, aeronave, horários,
   preço, lugares livres).
-- _(completar com as rotas da reserva, item 10, ex: "POST /reservas - o
-  passageiro reserva para si" e "GET /reservas/minhas - minhas reservas")_
+- `POST /reservas` - o passageiro reserva para si (`{ vooId,
+  formaPagamento }`, sem `passageiroId`: a API usa o do token).
+- `GET /reservas/minhas` - lista de Minhas reservas, com páginas.
+- `POST /reservas/{id}/cancelar` - cancelar a reserva (RN-08).

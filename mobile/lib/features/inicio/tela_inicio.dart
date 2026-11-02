@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/widgets/aviso_ficticio.dart';
 import '../auth/sessao.dart';
+import '../reservas/telas/tela_minhas_reservas.dart';
 import '../voos/telas/tela_voos.dart';
 
 /// Tela inicial depois do login: abas Voos (item 7) e Minhas reservas
@@ -16,6 +16,10 @@ class TelaInicio extends StatefulWidget {
 
 class _TelaInicioState extends State<TelaInicio> {
   int _aba = 0;
+
+  /// Muda a cada vez que a aba de reservas é aberta, para ela buscar de
+  /// novo (item 22: recarregar ao abrir a tela).
+  int _aberturaReservas = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -40,14 +44,17 @@ class _TelaInicioState extends State<TelaInicio> {
       ),
       body: IndexedStack(
         index: _aba,
-        children: const [
-          TelaVoos(),
-          _EmBreve('Suas reservas aparecem aqui.'),
+        children: [
+          const TelaVoos(),
+          TelaMinhasReservas(key: ValueKey(_aberturaReservas)),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _aba,
-        onDestinationSelected: (i) => setState(() => _aba = i),
+        onDestinationSelected: (i) => setState(() {
+          if (i == 1 && _aba != 1) _aberturaReservas++;
+          _aba = i;
+        }),
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.flight_outlined),
@@ -59,25 +66,6 @@ class _TelaInicioState extends State<TelaInicio> {
             selectedIcon: Icon(Icons.confirmation_number),
             label: 'Minhas reservas',
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EmBreve extends StatelessWidget {
-  const _EmBreve(this.texto);
-
-  final String texto;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        children: [
-          Expanded(child: Center(child: Text(texto))),
-          const AvisoFicticio(),
         ],
       ),
     );
