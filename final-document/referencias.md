@@ -291,10 +291,39 @@ Todos podem adicionar itens.
 - Onde usamos: ADR-0005, `docs/08`, `devops/`.
 - [ ] Validado
 
-**R34 - Caixa de e-mail falsa** (manter só a que o Vinícius escolher e apagar a outra)
+**R34 - Caixa de e-mail falsa** (Mailpit, a usada no `docker-compose.yml`; o smtp4dev saiu em 02/11/2026)
 - SLOOTEN, R. **Mailpit**. [S. l.], 2026. Disponível em: https://mailpit.axllent.org/. Acesso em: 26 out. 2026.
-- WOOD, R. **smtp4dev**. [S. l.]: GitHub, 2026. Disponível em: https://github.com/rnwood/smtp4dev. Acesso em: 26 out. 2026.
 - Onde usamos: ADR-0003, ADR-0005, `docs/08` (serviço `mail`).
+- [ ] Validado
+
+**R64 - Azure Container Apps**
+- MICROSOFT. **Azure Container Apps documentation**. [S. l.]: Microsoft Learn, 2026. Disponível em: https://learn.microsoft.com/azure/container-apps/. Acesso em: 2 nov. 2026.
+- Onde usamos: `docs/08` (proposta de nuvem: API e Web, regra de escala).
+- [ ] Validado
+
+**R65 - Azure Container Registry**
+- MICROSOFT. **Azure Container Registry documentation**. [S. l.]: Microsoft Learn, 2026. Disponível em: https://learn.microsoft.com/azure/container-registry/. Acesso em: 2 nov. 2026.
+- Onde usamos: `docs/08` (proposta de nuvem: guarda das imagens).
+- [ ] Validado
+
+**R66 - Azure SQL Database**
+- MICROSOFT. **Azure SQL Database documentation**. [S. l.]: Microsoft Learn, 2026. Disponível em: https://learn.microsoft.com/azure/azure-sql/database/. Acesso em: 2 nov. 2026.
+- Onde usamos: `docs/08` (proposta de nuvem: banco gerenciado, rede privada).
+- [ ] Validado
+
+**R67 - Azure Key Vault**
+- MICROSOFT. **Azure Key Vault documentation**. [S. l.]: Microsoft Learn, 2026. Disponível em: https://learn.microsoft.com/azure/key-vault/. Acesso em: 2 nov. 2026.
+- Onde usamos: `docs/08` (proposta de nuvem: segredos).
+- [ ] Validado
+
+**R68 - Azure Monitor e Application Insights**
+- MICROSOFT. **Azure Monitor documentation**. [S. l.]: Microsoft Learn, 2026. Disponível em: https://learn.microsoft.com/azure/azure-monitor/. Acesso em: 2 nov. 2026.
+- Onde usamos: `docs/08` (proposta de nuvem: monitoramento, teste de disponibilidade, logs).
+- [ ] Validado
+
+**R69 - Azure Communication Services (Email)**
+- MICROSOFT. **Azure Communication Services documentation**. [S. l.]: Microsoft Learn, 2026. Disponível em: https://learn.microsoft.com/azure/communication-services/. Acesso em: 2 nov. 2026.
+- Onde usamos: `docs/08` (proposta de nuvem: e-mail do MFA no lugar do Mailpit).
 - [ ] Validado
 
 **R35 - Notion**

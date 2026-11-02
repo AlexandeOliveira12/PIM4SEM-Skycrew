@@ -125,6 +125,7 @@ entrega oficial é em 14/11.
    - ~~Decidir como o pipeline CI/CD funciona.~~ Resolvido em 12/10/2026 com
      o escopo: script local obrigatório (backlog 21) e pipeline completo se
      der tempo (backlog 24). Falta só o provedor da proposta.
+   **02/11/2026:** resolvido (ver "Resolvidas"). Item fechado.
    Prazo: ambiente local até o fim da Sub-sprint 2.2 (16/10); proposta de
    nuvem e CI/CD na 3.2 (30/10).
 
@@ -199,6 +200,14 @@ entrega oficial é em 14/11.
 
 ## Resolvidas
 
+- **02/11/2026 - Provedor da proposta de nuvem (item 6, Vinícius):**
+  Microsoft Azure, porque a solução já é .NET + SQL Server e o Azure tem
+  serviço gerenciado para cada peça. Proposta no `docs/08`: Container Apps
+  (API e Web), Container Registry, SQL Database, Communication Services
+  (e-mail do MFA), Key Vault e Monitor/Application Insights, com custos
+  fictícios (R$ 925,00 por mês, valor fictício) e regra de escala. Só
+  proposta (ADR-0005): nada foi criado no Azure. Registrado também no
+  `devops/CLAUDE.md` e no `referencias.md` (R64 a R69).
 - **02/11/2026 - Pacote de cookies e convenções do mobile (itens 1 e 5,
   Vinícius):** `dio` + `dio_cookie_manager` + `cookie_jar`
   (`PersistCookieJar`) na pasta privada do app (`path_provider`, SEG-20),

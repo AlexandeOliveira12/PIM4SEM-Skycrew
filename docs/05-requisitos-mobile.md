@@ -127,8 +127,9 @@ orienta a falar com o atendimento. Testado no emulador com a passageira
 fictícia Ana Teste Souza: reserva do SKY-1002, segunda reserva recusada,
 cancelamento do SKY-1006 recusado (menos de 24 h) e do SKY-1001 aceito.
 
-_(escrever as melhorias, se der tempo, ex: "atualiza o status do voo a cada 30
-segundos" ou "guarda a última consulta para ver sem internet")_
+**Evolução futura (não feita):** atualizar o status do voo sozinho de tempos
+em tempos (ex: a cada 30 segundos na tela de detalhe) e guardar a última
+consulta para ver sem internet. O mínimo do item 22 já cobre o uso do app.
 
 ## Integração com APIs
 
@@ -150,3 +151,18 @@ Situação em 02/11/2026:
   formaPagamento }`, sem `passageiroId`: a API usa o do token).
 - `GET /reservas/minhas` - lista de Minhas reservas, com páginas.
 - `POST /reservas/{id}/cancelar` - cancelar a reserva (RN-08).
+
+## Segurança do app (SEG-20 a SEG-25)
+
+Checklist em `docs/10-seguranca.md`, seção 3.2. Conferido pelo Vinícius
+(3ª pessoa) em 02/11/2026, com o app pronto. Resultado para o Alexandre
+(2ª pessoa) passar para a seção 5 do `docs/10` (arquivo da área Web):
+
+| Item | Como foi conferido | Resultado |
+|---|---|---|
+| SEG-20 | Código: `PersistCookieJar` em `getApplicationSupportDirectory`; no emulador, a pasta `files/cookies` com permissão só do app (`drwx------`); `allowBackup="false"` no `AndroidManifest.xml` | OK |
+| SEG-21 | `badCertificateCallback` só existe dentro de `if (!kDebugMode) return;` e só para `10.0.2.2` e `localhost` | OK |
+| SEG-22 | Busca por senha, chave, token e URL com senha nos arquivos `.dart` | OK (nada encontrado) |
+| SEG-23 | No emulador: Sair, fechar e abrir o app -> volta para o login; pasta de cookies vazia | OK |
+| SEG-24 | Busca por `print(`, `debugPrint(` e `log(` em `lib/` | OK (nenhum) |
+| SEG-25 | `flutter pub outdated`: `dio`, `dio_cookie_manager`, `cookie_jar`, `path_provider` e `provider` na última versão; só `cupertino_icons` (ícones) tem versão nova | OK |

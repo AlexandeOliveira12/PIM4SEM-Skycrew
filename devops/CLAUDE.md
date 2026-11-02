@@ -27,9 +27,9 @@ Alexandre (2ª pessoa) com o Claude para o Vinícius focar no mobile:
   compose e, quando o app existir, roda os testes do Flutter.
 - SEG-40 a SEG-44 testados (`../docs/10-seguranca.md`, seção 5).
 
-Falta nesta frente: escolher o provedor da proposta de nuvem e escrever o
-resto do `../docs/08` (arquitetura em nuvem, serviços, monitoramento,
-escalabilidade). Item 24 (pipeline completo) é "se der tempo".
+Proposta de nuvem escrita em 02/11/2026 no `../docs/08` (Azure: arquitetura,
+serviços com custos fictícios, monitoramento, escala e segurança). Item 24
+(pipeline completo) é "se der tempo".
 
 ## Dependências
 
@@ -53,8 +53,10 @@ Decididas em 12/10/2026 (ADR-0005):
   `Dockerfile.web`); banco e e-mail com imagens prontas.
 - **Configuração:** só por variável de ambiente (`.env` local, não
   compartilhado; `.env.exemplo` com valores fictícios).
-- **Nuvem:** só como arquitetura planejada no `docs/08`. _(escrever o provedor
-  escolhido para a proposta, ex: "Azure", e o motivo em uma frase)_
+- **Nuvem:** só como arquitetura planejada no `docs/08`. Provedor da
+  proposta: **Azure** (Vinícius, 02/11/2026), porque a solução já é .NET +
+  SQL Server e o Azure tem serviço gerenciado para cada peça (Container
+  Apps, SQL Database, Communication Services, Key Vault, Monitor).
 - **CI/CD:** obrigatório = script local em `ci-cd/` que compila e roda os
   testes (backlog item 21); se der tempo = criar as imagens e um arquivo de
   pipeline pronto para o repositório remoto (item 24). Ver `../docs/08`.
