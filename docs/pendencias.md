@@ -56,14 +56,21 @@ código estão prontos; o risco agora é o relatório.
       errado, conta bloqueada, troca de e-mail) e o código para trocar
       senha ou e-mail **não foram feitos** (item 23): no relatório, só como
       evolução futura.
-- [ ] **Push com liberação:** `docs/06` e o ADR-0002 são da área do Isaak.
-      Combinar com o grupo; o Alexandre roda a liberação ele mesmo
-      (`CLAUDE.md`, seção "Liberação") e registra no `LOG.md`.
+- [x] ~~Push com liberação~~ - feito pelo Alexandre em 02/11 (noite).
 - [ ] **Voos de teste para a apresentação:** as datas da carga de teste
       vencem; criar voos novos pela API (ou pelo Web) perto da data da
       apresentação, sempre fictícios (ex: SKY-1009).
-- [ ] **Relatório:** começar a montagem do documento final
-      (`final-document/`) e a Introdução (Cronograma 3.1 e 3.2, do Alexandre).
+- [ ] **Relatório (Laura e Isaak começam, com o Alexandre):** montagem do
+      documento final e Introdução (Cronograma 3.1 e 3.2, os 3 como
+      responsáveis). Seguir o `final-document/CLAUDE.md`: estrutura, regras
+      tiradas da nota 8 do PIM III (estilos do Word nos títulos, "Fonte:"
+      em toda figura e tabela, citar as referências em cada capítulo) e o
+      checklist "Antes de enviar". O PDF do PIM III fica só na cópia do
+      Alexandre (`Relatorio/`, fora do Git: tem nome e RA do grupo).
+- [ ] **Referências:** validar os links (25 de 83 marcados) e escrever a
+      R46 (manual do PIM IV, título e ano da capa do PDF).
+- [ ] **`docs/10`, seção 6:** decidir onde a segurança entra no relatório
+      (ex: subseção no fim da Etapa 4).
 - [ ] **Se der tempo, nesta ordem:** troca de senha (23), cadastro de
       destinos (17), tripulação (18), despesas e dashboard financeiro (19),
       cadastro de passageiro pelo Administrativo (13). Cada um precisa
