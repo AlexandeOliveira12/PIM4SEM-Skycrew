@@ -43,6 +43,23 @@ cada coisa, situação atual, decisões em aberto, ordem das tarefas e datas.
 
 ## Convenções
 
-_(escrever uma linha para cada item: como controlar o estado do app, ex:
-"Provider" ou "Riverpod"; como organizar as pastas, ex: "lib/features/<módulo>/";
-qual lint (verificador automático de código) usar, ex: "flutter_lints")_
+Decididas pelo Vinícius (3ª pessoa) em 02/11/2026 (pendências 1 e 5).
+
+- **Cliente HTTP e cookies:** `dio` + `dio_cookie_manager` + `cookie_jar`
+  (`PersistCookieJar`), com os cookies salvos na pasta privada do app
+  (`getApplicationSupportDirectory`, do `path_provider`; SEG-20). Nunca usar
+  `Authorization: Bearer` (ADR-0002). Um interceptador do `dio` trata o 401:
+  chama `POST /auth/refresh` uma vez e repete o pedido; se o refresh também
+  der 401, volta para o login.
+- **Estado:** `provider` (ex: `ChangeNotifier` com o usuário logado).
+- **Pastas:** `lib/core/` (cliente da API, cookies, configuração, tema,
+  widgets comuns) e `lib/features/<módulo>/` (`auth`, `voos`, `reservas`...),
+  cada módulo com suas telas, serviço e modelos.
+- **Lint:** `flutter_lints` (`flutter analyze` sem aviso antes de enviar).
+- **Mock ou API real:** API real no Docker (`devops/docker`), no emulador
+  em `https://10.0.2.2:5001/api/v1`. Sem mock.
+- **Certificado HTTPS no emulador:** aceitar o certificado de
+  desenvolvimento só em modo debug (`kDebugMode`) e só para `10.0.2.2` e
+  `localhost`, nunca na versão de entrega (SEG-21).
+- **Pacote novo:** referência ABNT em `../final-document/referencias.md` na
+  hora (R29 a R32 e R60 a R63 já cobrem os de cima).

@@ -84,6 +84,8 @@ entrega oficial é em 14/11.
    - ~~Escrever as outras alternativas descartadas (ex: sessão tradicional,
      OAuth).~~ Resolvido em 12/10/2026 (ADR-0002).
    Falta só o pacote Flutter (Vinícius).
+   **02/11/2026:** resolvido (ver "Resolvidas"). Falta o Isaak (4ª pessoa)
+   trocar o placeholder do ADR-0002 (`architecture/`, área dele).
    Prazo: 02/10 (junto com o contrato de API) - **atrasado**.
 
 2. **Quem escreve o rascunho de cada parte geral do relatório** - resolvido
@@ -111,6 +113,7 @@ entrega oficial é em 14/11.
 5. **Convenções de código e de nomes** - cada dono da frente. Preencher a seção
    "Convenções" do `CLAUDE.md` de `web/`, `mobile/` e `database/`. Banco e Web
    resolvidos em 12/10/2026; falta só o `mobile/` (Vinícius).
+   **02/11/2026:** `mobile/` resolvido (ver "Resolvidas"). Item fechado.
    Prazo: sugerido até 03/10 (início da Sub-sprint 2.1, quando começa o código) -
    **atrasado**.
 
@@ -196,6 +199,16 @@ entrega oficial é em 14/11.
 
 ## Resolvidas
 
+- **02/11/2026 - Pacote de cookies e convenções do mobile (itens 1 e 5,
+  Vinícius):** `dio` + `dio_cookie_manager` + `cookie_jar`
+  (`PersistCookieJar`) na pasta privada do app (`path_provider`, SEG-20),
+  porque o `dio` tem interceptador pronto para o "401 -> refresh -> repete"
+  do ADR-0003; estado com `provider` (simples e citado na documentação do
+  Flutter, cabe no prazo); pastas `lib/core/` e `lib/features/<módulo>/`;
+  lint `flutter_lints`. Desenvolvimento direto na API real do Docker (sem
+  mock) e certificado de desenvolvimento aceito só em debug (SEG-21).
+  Registrado no `mobile/CLAUDE.md` (Convenções) e no `referencias.md`
+  (R31, R32, R60 a R63). Falta o Isaak (4ª pessoa) atualizar o ADR-0002.
 - **12/10/2026 - Alternativas do ADR-0002 (parte do item 1):** sessão
   tradicional no servidor (descartada: a API guardaria estado, contra o
   ADR-0005) e OAuth com provedor externo (descartado: serviço de fora, sem

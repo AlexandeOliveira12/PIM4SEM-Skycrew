@@ -254,14 +254,34 @@ Todos podem adicionar itens.
 - Onde usamos: `docs/05`, `mobile/`.
 - [ ] Validado
 
-**R31 - Pacote dio** (só se o Vinícius escolher este pacote, ADR-0002 ainda em aberto)
+**R31 - Pacote dio** (escolhido pelo Vinícius em 02/11/2026)
 - CFUG. **dio**. [S. l.]: pub.dev, 2026. Disponível em: https://pub.dev/packages/dio. Acesso em: 26 out. 2026.
-- Onde usamos: ADR-0002 (exemplo de cliente HTTP do app).
+- Onde usamos: `mobile/` (cliente HTTP do app), ADR-0002.
 - [ ] Validado
 
-**R32 - Pacote cookie_jar** (mesma condição do R31)
+**R32 - Pacote cookie_jar** (escolhido pelo Vinícius em 02/11/2026)
 - CFUG. **cookie_jar**. [S. l.]: pub.dev, 2026. Disponível em: https://pub.dev/packages/cookie_jar. Acesso em: 26 out. 2026.
-- Onde usamos: ADR-0002 (guardar os cookies no app).
+- Onde usamos: `mobile/` (guardar os cookies no app, `PersistCookieJar`), ADR-0002.
+- [ ] Validado
+
+**R60 - Pacote dio_cookie_manager**
+- CFUG. **dio_cookie_manager**. [S. l.]: pub.dev, 2026. Disponível em: https://pub.dev/packages/dio_cookie_manager. Acesso em: 2 nov. 2026.
+- Onde usamos: `mobile/` (liga o `cookie_jar` ao `dio`: guarda e reenvia os cookies a cada pedido).
+- [ ] Validado
+
+**R61 - Pacote path_provider**
+- GOOGLE. **path_provider**. [S. l.]: pub.dev, 2026. Disponível em: https://pub.dev/packages/path_provider. Acesso em: 2 nov. 2026.
+- Onde usamos: `mobile/` (pasta privada do app para os cookies, SEG-20).
+- [ ] Validado
+
+**R62 - Pacote provider**
+- ROUSSELET, R. **provider**. [S. l.]: pub.dev, 2026. Disponível em: https://pub.dev/packages/provider. Acesso em: 2 nov. 2026.
+- Onde usamos: `mobile/` (gerência de estado do app, ex: usuário logado).
+- [ ] Validado
+
+**R63 - Pacote flutter_lints**
+- GOOGLE. **flutter_lints**. [S. l.]: pub.dev, 2026. Disponível em: https://pub.dev/packages/flutter_lints. Acesso em: 2 nov. 2026.
+- Onde usamos: `mobile/` (verificação automática do código, `flutter analyze`).
 - [ ] Validado
 
 ## 6. Tecnologias - Infraestrutura e ferramentas
