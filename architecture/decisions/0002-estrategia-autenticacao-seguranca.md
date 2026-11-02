@@ -20,9 +20,14 @@ Alexandre (Web) e Vinícius (Mobile) implementam login e chamadas autenticadas.
   - `SameSite=Lax`
 - **Padrão único:** Web e Mobile usam o mesmo mecanismo (JWT em cookie). Não
   usar o header `Authorization: Bearer` em nenhum cliente.
-- _(completar: escrever qual pacote do Flutter guarda e reenvia os cookies no
-  app e onde ele salva, ex: "dio + cookie_jar (PersistCookieJar), salvando em
-  pasta privada do app". Responsável: Vinícius)_
+- **Cookies no app** (decidido pelo Vinícius, 3ª pessoa, em 02/11/2026): o
+  cliente HTTP `dio` com o `dio_cookie_manager` guarda e reenvia os cookies
+  sozinho, e o `cookie_jar` (`PersistCookieJar`) salva os cookies na pasta
+  privada do app (`getApplicationSupportDirectory`, do `path_provider`),
+  que outro app não lê (SEG-20). O backup automático do Android fica
+  desligado (`allowBackup="false"`), para os cookies não irem para a nuvem
+  do Google. No logout, todos os cookies do app são apagados, mesmo sem
+  internet (SEG-23). Referências: R31, R32, R60 e R61.
 - **Validade:** o JWT dura 15 minutos. O refresh token (que renova o login sem
   pedir a senha de novo) dura 3 dias.
 - **Refresh token, nome dos cookies e MFA:** decididos no ADR-0003 (12/10/2026):
