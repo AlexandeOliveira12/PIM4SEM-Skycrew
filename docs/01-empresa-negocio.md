@@ -99,3 +99,22 @@ informações centralizadas em um único sistema integrado, reduzindo filas no
 embarque, dando mais autonomia aos passageiros e mais controle e segurança à
 operação. Isso permite compreender claramente o funcionamento do negócio e a
 relevância do sistema tecnológico proposto para seu crescimento.
+
+## Situação final (revisão de 07/11/2026)
+
+Revisão final feita por Claude, a pedido do Alexandre (2ª pessoa), no lugar
+da Laura (1ª pessoa). O texto acima é a **proposta** de 25/09 e foi mantido.
+Esta seção diz o que o sistema entregou, igual ao capítulo 2 do relatório:
+
+| Proposta | Situação final |
+|---|---|
+| Cadastro de aeronaves, rotas e voos | Feito (Web) |
+| Cadastro de passageiros com dupla validação | Feito (app, código por e-mail) |
+| Consulta de voos e status | Feito (app e Web) |
+| Reserva pelo app ou pelo atendente | Feito (app e Web) |
+| Controle de funcionários e permissões por função | Feito (Web, 7 perfis fixos) |
+| Check-in digital com cartão de embarque | **Não feito** (item 11, "se der tempo"): evolução futura. A tabela e a procedure existem no banco |
+| Controle financeiro (vendas, receitas, gastos e resultado) | **Em parte:** o painel mostra vendas e receitas do período. Gastos e resultado (item 19) ficaram para evolução futura |
+
+No relatório, o check-in aparece nos problemas e oportunidades (é um
+problema real da empresa), mas sempre como "previsto como evolução".

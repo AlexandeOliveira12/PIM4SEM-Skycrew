@@ -124,3 +124,27 @@ responsabilidade social desde o projeto: um sistema que trata todas as pessoas
 com igualdade, valoriza as culturas afro-brasileiras e indígenas, pode ser
 usado por pessoas com diferentes necessidades e contribui para a cidadania dos
 passageiros e funcionários.
+
+## Situação final (revisão de 07/11/2026)
+
+Revisão final feita por Claude, a pedido do Alexandre (2ª pessoa), no lugar
+da Laura (1ª pessoa). O texto acima é a **proposta** de 12/10 e foi mantido.
+O que foi construído, igual ao capítulo 4 do relatório:
+
+| Ação | Situação final |
+|---|---|
+| Cadastro sem raça, etnia, religião ou origem (RN-21) | Feito (banco, Web e app) |
+| Nome social opcional (RN-20) | Feito (cadastro no app; tratamento nas telas) |
+| Mesmas regras nos dois canais | Feito (Web e app usam a mesma API) |
+| Permissões por função | Feito (7 perfis fixos) |
+| Aviso de direitos do passageiro, ANAC 400/2016 (RN-18) | Feito (app, voo atrasado ou cancelado; item 16) |
+| Cultura do destino (RN-19) | **Em parte:** o app mostra o texto; a tela do Web para escrever os textos não foi feita (item 17) |
+| Linguagem simples e poucas etapas | Feito |
+| Erros anunciados ao leitor de tela, rótulos nos campos | Feito no Web (`role="alert"`) e nos formulários |
+| Navegação por teclado | Feito no Web (link "Pular para o conteúdo" e foco visível) |
+| Status escrito, não só por cor | Feito (Web e app) |
+| Tema escuro | Feito (Web e app) |
+| Reserva assistida | Feito (Web) |
+| Tela "Sobre e privacidade" (LGPD) | Feito (app) |
+| Contraste e tamanho de fonte ajustáveis, textos alternativos em imagens | Não houve tela própria: o app segue a fonte do sistema do celular (Material Design 3). No relatório, não citar como feito |
+| Registro de ocorrências, capacitação e campanhas | Processos da empresa, fora do sistema (como previsto) |

@@ -198,3 +198,29 @@ Com esta etapa, fica definida a solução tecnológica da SkyCrew: um sistema We
 e Mobile integrado, que resolve os problemas levantados, atende a cada tipo de
 usuário, mostra-se viável do ponto de vista financeiro e serve de base para as
 próximas etapas do projeto.
+
+## Situação final (revisão de 07/11/2026)
+
+Revisão final feita por Claude, a pedido do Alexandre (2ª pessoa), no lugar
+da Laura (1ª pessoa). O texto acima é a **proposta** de 12/10 e foi mantido.
+O que mudou depois da construção:
+
+- **Check-in digital:** não foi feito (item 11, "se der tempo"). Os
+  objetivos, benefícios e diferenciais que citam o check-in valem como
+  evolução futura. No relatório, a seção 3.2 mantém o objetivo, e o capítulo
+  11 explica que ele não foi entregue.
+- **Dashboard financeiro:** o painel tem 4 indicadores (voos do dia, voos
+  atrasados ou cancelados, vendas e receitas do período, RN-17). Gastos e
+  saldo dependem do item 19 (despesas), que não foi feito.
+- **Viabilidade (valores fictícios):** o ganho de R$ 3.000,00 por mês do
+  balcão de check-in depende do item 11. Sem ele, o ganho líquido cai para
+  R$ 4.000,00 por mês e o retorno passa de cerca de 7,7 para cerca de 13,5
+  meses. O relatório v1 já explica isso na seção 3.6, mas o Resumo e a
+  Conclusão ainda dizem "8 meses" (ver `Relatorio/versions/v1/REVISAO-v1.txt`,
+  só na cópia do Alexandre).
+- **Custo de nuvem:** a tabela acima usa R$ 500,00 por mês de
+  infraestrutura, mas a proposta do Azure no `docs/08` soma R$ 925,00 por mês
+  (valores fictícios). Com R$ 925,00, o custo mensal vai a R$ 2.425,00 e o
+  retorno fica em cerca de 8,2 meses com o check-in e cerca de 15,1 meses
+  sem ele. O grupo decide qual valor usar no relatório (ex: usar o do
+  Azure, que é o planejado).
