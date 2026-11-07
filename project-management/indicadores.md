@@ -19,6 +19,23 @@ não conta. As tarefas planejadas são as células de cada linha do
 | 3.1 | 5 | 0 | 0% | Nenhuma tarefa começou |
 | 3.2 | 5 | 0 | 0% | Em andamento (24/10–30/10) |
 
+## Visão geral em 07/11/2026
+
+- **Tempo:** Buffer 2 (07/11 a 14/11); faltam 7 dias para o prazo oficial.
+- **Tarefas (Cronograma do Notion, sem os buffers):** 25 de 27 com "Done"
+  (93%). Fechadas hoje: 3.1 Revisão final dos textos de negócio e 3.2
+  Consolidar indicadores e backlog (Laura, feitas pelo Alexandre com o
+  Claude: seção "Situação final" nos `docs/01`, `02` e `03` e Etapa 9 escrita
+  no `docs/09`) e 3.1 Rascunho da Introdução (está na v1 do relatório).
+  Abertas: 3.2 Montagem do documento final ("In progress", v1 entregue pelo
+  grupo e revisada, nota 8,6) e 3.2 Revisão técnica no documento final
+  (Isaak).
+- **Backlog:** sem mudança (17 de 17 obrigatórios).
+- **Projeto inteiro:** cerca de 82% (código 100%, docs 100%, relatório cerca
+  de 75%, verificação final e entrega cerca de 10%).
+- **Maior risco agora:** fechar o relatório (prints das telas e correções da
+  v1) com tempo para plágio, ABNT e envio até 13/11.
+
 ## Visão geral em 02/11/2026 (fim do dia, depois do app)
 
 - **Tempo:** Buffer 1 (até 06/11); faltam 12 dias para o prazo oficial

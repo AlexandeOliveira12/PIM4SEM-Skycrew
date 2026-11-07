@@ -5,7 +5,23 @@
 > Ver `cronograma.md` para a visão completa por sub-sprint. Este arquivo
 > detalha as tarefas da sub-sprint **atual**, com status individual.
 
-## Sub-sprint atual: 2.2 (10/10–16/10) - Em andamento
+## Sub-sprint atual: Buffer 2 (07/11–14/11) - Ajustes finais e envio
+
+Atualizado em 07/11/2026 por Claude, a pedido do Alexandre (2ª pessoa).
+Todo o código obrigatório está pronto; o buffer é só para o relatório.
+
+| Tarefa | Responsável | Status |
+|---|---|---|
+| Correções de prioridade alta da v1 (prints das telas, viabilidade, módulos, defeitos) | Laura, Isaak e Alexandre | A fazer (até 09/11) |
+| Correções de prioridade média e v2 do relatório | Laura, Isaak e Alexandre | A fazer (até 10/11) |
+| Revisão técnica no documento final | Isaak (4ª pessoa) | A fazer |
+| Validar os links das referências e a R46 (manual) | Alexandre (2ª pessoa) | A fazer |
+| Checagem de plágio e revisão só de ABNT | Grupo | A fazer (11/11) |
+| Voos fictícios novos para a apresentação (ex: SKY-1009) | Alexandre (2ª pessoa) | A fazer |
+| Envio no sistema da UNIP | Grupo | A fazer (13/11, dia 14 de reserva) |
+| Revisão final dos textos de negócio e Etapa 9 (`docs/01`, `02`, `03`, `09`) | Laura (feita pelo Alexandre) | Concluído (07/11) |
+
+## Sub-sprint 2.2 (10/10–16/10) - histórico
 
 Atualizado em 12/10/2026. Status possíveis: A fazer, Em andamento, Em revisão,
 Concluído.

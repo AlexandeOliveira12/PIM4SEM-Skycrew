@@ -228,7 +228,21 @@ Uma linha por verificação.
 
 ## 6. Onde entra no relatório
 
-_(decidir onde esta seção entra no Desenvolvimento e escrever aqui, ex:
-"subseção 'Segurança da solução' no fim da Etapa 4, com a tabela de
-resultados resumida e 2 prints (cookies e bloqueio por tentativas, dados
-fictícios)". Responsável: Alexandre)_
+Decidido pelo Alexandre (2ª pessoa) em 07/11/2026, conforme o relatório v1:
+
+- **Web e API:** seção **5.4 "Segurança"**, no fim da Etapa 4 (capítulo 5),
+  com a tabela resumida das principais verificações (HTTPS, cookies, perfis,
+  IDOR, força bruta, reuso de token, injeção, campo extra, erro sem detalhe,
+  limite de tentativas e pacotes) e os cabeçalhos de segurança. A
+  autenticação fica na seção 5.3.
+- **App:** seção **6.6 "Segurança do aplicativo"** (OWASP Mobile Top 10 e
+  MASVS, e as 4 lacunas corrigidas).
+- **Banco:** seção **8.6 "Mecanismos de segurança"** (usuário
+  `skycrew_app`, `DELETE` negado, hashes).
+- **Limite conhecido** (token de acesso válido até 15 min depois do
+  bloqueio): seção 11.3, em limitações e evolução futura.
+- **Prints (SEG-52):** a v1 ainda não tem prints das telas. Pendente para a
+  v2, sempre com dados fictícios e a legenda "(dados fictícios)".
+
+Lista completa dos SEG (seções 2 a 5 deste arquivo) fica só no repo, não
+entra inteira no relatório.

@@ -48,10 +48,16 @@ código estão prontos; o risco agora é o relatório.
 - [x] ~~Isaak: 3.1 Revisão da arquitetura e dos ADRs~~ - feita pelo
       Alexandre com o Claude em 02/11: cada ADR ganhou a seção
       "Conferência com o código (02/11/2026)".
-- [ ] **Laura (1ª pessoa), feitas pelo Alexandre:** "3.1 - Revisão final
-      dos textos de negócio" (`docs/01`, `02`, `03` e `09`) e "3.2 -
-      Consolidar indicadores e backlog" (texto da Etapa 9 no `docs/09`, que
-      ainda só aponta para `project-management/`). Ambas "In progress".
+- [x] ~~Laura (1ª pessoa), feitas pelo Alexandre: 3.1 Revisão final dos
+      textos de negócio e 3.2 Consolidar indicadores e backlog~~ - feito em
+      07/11: seção "Situação final" nos `docs/01`, `02` e `03` e Etapa 9
+      escrita no `docs/09`; "Done" no Notion.
+- [ ] **Relatório v1 revisado (07/11, nota 8,6):** a lista de correções
+      está em `Relatorio/versions/v1/REVISAO-v1.txt` (só na cópia do
+      Alexandre, fora do Git). Prioridade alta até 09/11: prints das telas
+      (SEG-52), viabilidade igual em todo o texto (e R$ 500,00 x R$ 925,00 de
+      nuvem), "8 módulos" e "dois defeitos". Próximas versões em
+      `Relatorio/versions/vN/`.
 - [ ] **Relatório:** atenção ao ADR-0003. Os avisos por e-mail (código
       errado, conta bloqueada, troca de e-mail) e o código para trocar
       senha ou e-mail **não foram feitos** (item 23): no relatório, só como
@@ -69,8 +75,8 @@ código estão prontos; o risco agora é o relatório.
       Alexandre (`Relatorio/`, fora do Git: tem nome e RA do grupo).
 - [ ] **Referências:** validar os links (25 de 83 marcados) e escrever a
       R46 (manual do PIM IV, título e ano da capa do PDF).
-- [ ] **`docs/10`, seção 6:** decidir onde a segurança entra no relatório
-      (ex: subseção no fim da Etapa 4).
+- [x] ~~`docs/10`, seção 6~~ - decidido em 07/11: seções 5.4 (Web e API),
+      6.6 (app), 8.6 (banco) e 11.3 (limite conhecido), como na v1.
 - [ ] **Se der tempo, nesta ordem:** troca de senha (23), cadastro de
       destinos (17), tripulação (18), despesas e dashboard financeiro (19),
       cadastro de passageiro pelo Administrativo (13). Cada um precisa
