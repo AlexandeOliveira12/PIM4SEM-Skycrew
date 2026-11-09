@@ -52,12 +52,29 @@ código estão prontos; o risco agora é o relatório.
       textos de negócio e 3.2 Consolidar indicadores e backlog~~ - feito em
       07/11: seção "Situação final" nos `docs/01`, `02` e `03` e Etapa 9
       escrita no `docs/09`; "Done" no Notion.
-- [ ] **Relatório v1 revisado (07/11, nota 8,6):** a lista de correções
-      está em `Relatorio/versions/v1/REVISAO-v1.txt` (só na cópia do
-      Alexandre, fora do Git). Prioridade alta até 09/11: prints das telas
-      (SEG-52), viabilidade igual em todo o texto (e R$ 500,00 x R$ 925,00 de
-      nuvem), "8 módulos" e "dois defeitos". Próximas versões em
-      `Relatorio/versions/vN/`.
+- [ ] **Relatório v2 revisado (08/11, nota 8,9; v1 era 8,6):** a lista
+      está em `Relatorio/versions/v2/REVISAO-v2.txt` (só na cópia do
+      Alexandre, fora do Git). Faltam, com prioridade alta: prints das
+      telas (SEG-52; os voos de teste podem precisar ser recriados antes)
+      e R$ 500,00 (Tabela 4) x R$ 925,00 (Tabela 15). Próxima versão em
+      `Relatorio/versions/v3/`.
+- [ ] **Prints novos para a v3 (08/11):** W1 a W5 e B1 a B6 (mais B7 e B10
+      opcionais) **tirados e conferidos pelo Alexandre** e enviados ao grupo
+      (ficam em `Relatorio/prints/`, fora do Git). Prints do app (A1 a
+      A3) não entram nesta versão (decisão do grupo, passada pelo Alexandre
+      em 08/11). B9 não
+      feito. Cada print tem uma ficha
+      (o que aparece, contexto, onde entra, título e frase pronta) na
+      seção 3 da `REVISAO-v2.txt`, com o texto pronto da seção nova 5.7
+      (Burp Suite, R86).
+- [ ] **Falha achada no print B8 (Alexandre, área web):** respostas de erro
+      da API (400, 404, 409, 500) saem **sem os cabeçalhos de segurança**,
+      porque o `UseExceptionHandler` (`Comum/TratamentoErros.cs`) limpa a
+      resposta depois do middleware de cabeçalhos (`Program.cs`, linha 145).
+      401 e 403 saem certos. Corrigir, ex: gravar os cabeçalhos em
+      `Response.OnStarting`, criar um teste para um 409, rodar os testes,
+      recriar a API e registrar no `docs/10` (seção 5). Até lá, o B8 não
+      entra no relatório.
 - [ ] **Relatório:** atenção ao ADR-0003. Os avisos por e-mail (código
       errado, conta bloqueada, troca de e-mail) e o código para trocar
       senha ou e-mail **não foram feitos** (item 23): no relatório, só como

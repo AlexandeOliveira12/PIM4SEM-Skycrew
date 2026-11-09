@@ -120,6 +120,11 @@ Todos podem adicionar itens.
 - Onde usamos: `docs/10`, seção 4 (fora do escopo).
 - [ ] Validado
 
+**R86 - Burp Suite Community Edition**
+- PORTSWIGGER. **Burp Suite Community Edition**. Knutsford: PortSwigger, 2026. Disponível em: https://portswigger.net/burp/communitydownload. Acesso em: 8 nov. 2026.
+- Onde usamos: prints das requisições HTTP da API no relatório (capítulo 5, prints B1 a B10 da `REVISAO-v2.txt`), só no ambiente local e com dados fictícios. Citar como "(PORTSWIGGER, 2026)".
+- [ ] Validado
+
 ## 4. Tecnologias - Web, API e banco (Microsoft)
 
 **R18 - ASP.NET Core**
