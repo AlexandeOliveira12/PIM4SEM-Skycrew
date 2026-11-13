@@ -426,6 +426,11 @@ Também usados pelo app, já listados em outras seções: R01 (LGPD, tela "Sobre
 - Onde usamos: `docs/08` (proposta de nuvem: e-mail do MFA no lugar do Mailpit).
 - [ ] Validado
 
+**R87 - GitHub Actions**
+- GITHUB. **GitHub Actions documentation**. [S. l.]: GitHub, 2026. Disponível em: https://docs.github.com/actions. Acesso em: 13 nov. 2026.
+- Onde usamos: relatório, seção 9.3 (entrega contínua planejada, item 24; não implantada). Citar como "(GITHUB, 2026)".
+- [ ] Validado
+
 **R35 - Notion**
 - NOTION LABS. **Notion**. [S. l.]: Notion Labs, 2026. Disponível em: https://www.notion.com/. Acesso em: 26 out. 2026.
 - Onde usamos: `docs/09` (Kanban e cronograma), `project-management/`.

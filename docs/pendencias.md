@@ -16,10 +16,38 @@ esses primeiro, mesmo estando no fim da lista.
 
 ## Em aberto
 
-### Próxima sessão (depois de 02/11/2026) - Alexandre (2ª pessoa)
+### Próxima sessão (depois de 13/11/2026) - Alexandre (2ª pessoa)
 
-Dia encerrado em 02/11/2026. Ao voltar, ler o `LOG.md` (entradas de 02/11)
-e esta lista.
+**Mudança de rumo (12/11):** o professor disse que o relatório **não tem
+máximo de páginas**. Os cortes por tamanho pararam; a meta é a nota.
+
+Relatório: a versão de trabalho é a `Relatorio/versions/v9-alexandre/`
+(fora do Git), gerada pelo Claude a partir da v8 (= v7 = v6 + Prompt 4).
+O que mudou e o passo a passo estão em `PASSOS-v9.txt` na mesma pasta; a
+revisão da v8 (nota 8,9) está em `v8-alexandre/REVISAO-v8.txt`. Entrega: 14/11.
+
+- [x] ~~Abrir a v9 no Word e gerar o PDF~~ - feito pelo Google Docs (v10
+      e v11). **A versão final é a v11 do Google Docs** (PDF, 74 páginas),
+      conferida página por página em 13/11: nota 9,5. A pasta
+      `Relatorio/versions/` foi apagada pelo Alexandre em 13/11; ficaram
+      `Relatorio/prints/` e `Relatorio/ferramentas/`.
+- [ ] **Baixar do Google Docs o PDF final (e o .docx)** e guardar em
+      `Relatorio/` antes de postar: não há mais cópia local.
+- [ ] Opcional (layout, ~9,6): página 7 só com 2 linhas (encurtar 2 linhas
+      da Introdução) e títulos A.4 e A.5 sozinhos no pé da página (ligar
+      "Manter com o próximo" neles e no parágrafo logo abaixo).
+- [ ] **Antes de postar:** decidir quem é o líder (só ele posta e monta o
+      grupo na plataforma); **cópia impressa para o coordenador do PIM**
+      (exigência do manual); checagem de plágio.
+- [ ] **Avisar a Laura (1ª pessoa):** o relatório agora cita Salvador (BA)
+      como destino (os prints mostram voos para lá), mas os `docs/01` a `03`
+      ainda dizem só "Sudeste e Sul". E o `docs/10`, seção 6, cita a seção
+      11.3 do relatório, que não existe mais.
+- [ ] Opcional (código, área web): falha do B8 (respostas de erro sem os
+      cabeçalhos de segurança), descrita mais abaixo.
+
+**Histórico (02/11):** dia encerrado em 02/11/2026; ao voltar, ler o
+`LOG.md` (entradas de 02/11) e esta lista.
 
 **Feito em 02/11:** todas as telas obrigatórias do Web, testadas no navegador
 e com 84 conferências de segurança; Docker com os 4 serviços (`db`, `mail`,
@@ -52,17 +80,23 @@ código estão prontos; o risco agora é o relatório.
       textos de negócio e 3.2 Consolidar indicadores e backlog~~ - feito em
       07/11: seção "Situação final" nos `docs/01`, `02` e `03` e Etapa 9
       escrita no `docs/09`; "Done" no Notion.
-- [ ] **Relatório v2 revisado (08/11, nota 8,9; v1 era 8,6):** a lista
+- [x] ~~**Relatório v2 revisado (08/11, nota 8,9; v1 era 8,6):**~~ -
+      superado em 09/11: as duas v3 do grupo chegaram e a sem "(1)" virou
+      a base; R$ 925,00 adotado; prints do Web e do Burp no Apêndice B.
+      Seguir a "Próxima sessão (depois de 09/11)" acima. Texto antigo: a lista
       está em `Relatorio/versions/v2/REVISAO-v2.txt` (só na cópia do
       Alexandre, fora do Git). Faltam, com prioridade alta: prints das
       telas (SEG-52; os voos de teste podem precisar ser recriados antes)
       e R$ 500,00 (Tabela 4) x R$ 925,00 (Tabela 15). Próxima versão em
-      `Relatorio/versions/v3/`.
+      `Relatorio/versions/v3/`. **Ao chegar a v3:** revisar seguindo
+      `Relatorio/versions/CHECKLIST-v3.txt` item por item (só na cópia
+      do Alexandre).
 - [ ] **Prints novos para a v3 (08/11):** W1 a W5 e B1 a B6 (mais B7 e B10
       opcionais) **tirados e conferidos pelo Alexandre** e enviados ao grupo
       (ficam em `Relatorio/prints/`, fora do Git). Prints do app (A1 a
       A3) não entram nesta versão (decisão do grupo, passada pelo Alexandre
-      em 08/11). B9 não
+      em 08/11; **revista em 09/11:** a Etapa 5 do manual pede as telas do
+      app, ver "Próxima sessão" acima). B9 não
       feito. Cada print tem uma ficha
       (o que aparece, contexto, onde entra, título e frase pronta) na
       seção 3 da `REVISAO-v2.txt`, com o texto pronto da seção nova 5.7
@@ -75,10 +109,11 @@ código estão prontos; o risco agora é o relatório.
       `Response.OnStarting`, criar um teste para um 409, rodar os testes,
       recriar a API e registrar no `docs/10` (seção 5). Até lá, o B8 não
       entra no relatório.
-- [ ] **Relatório:** atenção ao ADR-0003. Os avisos por e-mail (código
+- [x] ~~**Relatório:** atenção ao ADR-0003. Os avisos por e-mail (código
       errado, conta bloqueada, troca de e-mail) e o código para trocar
       senha ou e-mail **não foram feitos** (item 23): no relatório, só como
-      evolução futura.
+      evolução futura.~~ - decidido em 09/11 (Alexandre): os itens "se der
+      tempo" não feitos saem do relatório; o item 23 não aparece mais.
 - [x] ~~Push com liberação~~ - feito pelo Alexandre em 02/11 (noite).
 - [ ] **Voos de teste para a apresentação:** as datas da carga de teste
       vencem; criar voos novos pela API (ou pelo Web) perto da data da
@@ -94,10 +129,12 @@ código estão prontos; o risco agora é o relatório.
       R46 (manual do PIM IV, título e ano da capa do PDF).
 - [x] ~~`docs/10`, seção 6~~ - decidido em 07/11: seções 5.4 (Web e API),
       6.6 (app), 8.6 (banco) e 11.3 (limite conhecido), como na v1.
-- [ ] **Se der tempo, nesta ordem:** troca de senha (23), cadastro de
+- [x] ~~**Se der tempo, nesta ordem:** troca de senha (23), cadastro de
       destinos (17), tripulação (18), despesas e dashboard financeiro (19),
       cadastro de passageiro pelo Administrativo (13). Cada um precisa
-      primeiro da rota na API.
+      primeiro da rota na API.~~ - decidido em 09/11 (Alexandre): não serão
+      feitos nesta entrega ("a aplicação já cobre todos os obrigatórios") e
+      saíram do relatório. Continuam no backlog (Apêndice C) como registro.
 - [ ] **Apagar a branch `docs/guia-vinicius`** no GitHub (ainda existe): o
       Alexandre apaga pelo botão "Delete branch" no PR #1 (já juntado). O
       guardrail não deixa o Claude apagar branch remota.
