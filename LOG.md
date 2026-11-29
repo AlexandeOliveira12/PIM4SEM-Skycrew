@@ -6,6 +6,9 @@
 > Se algo mudou no repo e ainda não foi para o Notion, `backlog.md` ou `kanban.md`, terminar a entrada com "Pendente no Notion: <o que falta>".
 > **Proibido** escrever dado pessoal de quem participa do projeto (e-mail, telefone, CPF, usuário de rede social etc.). Identificar as pessoas só pelo nome e pelo papel, ex: "Alexandre (2ª pessoa)" (regra de 26/10/2026, `CLAUDE.md`).
 
+## 2026-11-28 - Repositório público
+A pedido do professor, o Alexandre (2ª pessoa) mudou o `PIM4SEM-Skycrew` para público em 28/11/2026, depois das duas varreduras (entrada abaixo) e do acordo do Vinícius (3ª pessoa) sobre os e-mails nos commits. Conferido sem login: visibilidade "public", README acessível, só a branch `main` (a `docs/guia-vinicius` foi apagada). README com avisos destacados (trabalho acadêmico, dados fictícios, uso só local). Para os próximos commits: cada um ativa o e-mail privado no GitHub. Pendente no Notion: nada.
+
 ## 2026-11-28 - Varredura para deixar o repositório público e README novo
 A pedido do Alexandre (2ª pessoa), porque o professor pediu o repositório público: varredura dos arquivos e de todo o histórico. Nenhum segredo, CPF, telefone ou e-mail real nos arquivos. O único problema: os e-mails pessoais do Alexandre e do Vinícius ficam nos metadados dos commits. Decidido pelo Alexandre, com o acordo do Vinícius (3ª pessoa): abrir este repositório mesmo assim (é configuração do Git, não erro de ninguém). Segunda varredura, linha por linha: nada impede por segurança ou questão jurídica; o uso de IA registrado no repo foi considerado OK pelo Alexandre. As pastas `manual-pim/` e `PadroesCodigoNET/` saíram da cópia local (nunca estiveram no Git). O `README.md` foi reescrito: trabalho do 4º semestre de ADS da UNIP, aviso de dados fictícios, grupo e passo a passo para rodar (instalação, `.env`, certificado, Docker, contas de teste, Mailpit, app, testes e desligar). Pendente no Notion: nada.
 
