@@ -1,13 +1,25 @@
 # SkyCrew - PIM IV
 
-> **Trabalho acadêmico.** Projeto Integrado Multidisciplinar IV (PIM IV) feito
+> [!IMPORTANT]
+> **TRABALHO ACADÊMICO.** Projeto Integrado Multidisciplinar IV (PIM IV) feito
 > por um grupo de alunos do **4º semestre do curso de Análise e
 > Desenvolvimento de Sistemas da UNIP (Universidade Paulista)**, em 2026.
->
-> A **SkyCrew não existe**: é uma companhia aérea fictícia criada para o
-> trabalho. **Todos os dados do sistema são fictícios** (nomes, CPFs, e-mails,
-> voos, aeronaves, valores e senhas). Nenhum dado pertence a pessoa ou empresa
-> real.
+> Não é um produto comercial e não tem ligação com nenhuma companhia aérea.
+
+> [!CAUTION]
+> **TODOS OS DADOS SÃO FICTÍCIOS.** A **SkyCrew não existe**: é uma companhia
+> aérea inventada para o trabalho. Nomes, CPFs, e-mails, telefones, voos,
+> aeronaves, valores e senhas foram criados para os testes e **não pertencem a
+> nenhuma pessoa ou empresa real**. Os CPFs seguem a sequência de teste
+> `000.000.000-01`, `000.000.000-02`... e os e-mails usam o domínio reservado
+> `.example`, que não recebe mensagens.
+
+> [!WARNING]
+> **USO SÓ PARA ESTUDO, NO SEU COMPUTADOR.** O sistema foi feito para rodar
+> localmente (`localhost`) e **não deve ser publicado na internet** nem usado
+> com dados reais. As senhas e chaves de teste deste repositório são públicas
+> e servem só para demonstração. Nunca cadastre dados verdadeiros (seus ou de
+> outra pessoa).
 
 ## Sobre o trabalho
 
@@ -74,7 +86,10 @@ Abrir o `.env` e trocar os valores:
   caracteres ou mais. Gerar cada uma com `openssl rand -base64 48`.
 - `SKYCREW_CERTS_DIR`: preencher no passo 4.
 
-O `.env` fica só no seu computador e nunca vai para o Git.
+> [!WARNING]
+> O `.env` fica **só no seu computador** e nunca vai para o Git (o
+> `.gitignore` já impede). Não envie esse arquivo por mensagem nem reaproveite
+> nele uma senha que você usa em outro lugar.
 
 ### 4. Gerar o certificado HTTPS local
 
@@ -105,7 +120,12 @@ Conferir com `docker ps`: os containers `skycrew-db`, `skycrew-mail`,
 | API | https://localhost:5001 |
 | Caixa de e-mail falsa (Mailpit) | http://localhost:8025 |
 
-**Contas de teste** (todas fictícias). Senha de todas: `TesteSkyCrew@2026`.
+> [!CAUTION]
+> **Contas de teste fictícias.** As contas abaixo existem só no banco local
+> criado pelo `./banco-inicializar.sh`. A senha é pública de propósito, para
+> a demonstração. Não use essa senha em nenhum outro sistema.
+
+Senha de todas: `TesteSkyCrew@2026`.
 
 | Perfil | E-mail |
 |---|---|
@@ -117,9 +137,11 @@ Conferir com `docker ps`: os containers `skycrew-db`, `skycrew-mail`,
 | Diretoria | `diretoria.teste@skycrew.example` |
 | Passageiro (app) | `ana.teste@skycrew.example` |
 
-Depois da senha, o sistema pede um **código de segundo fator**. Ele não vai
-para nenhum e-mail real: abrir o Mailpit (http://localhost:8025) e copiar o
-código de lá.
+> [!NOTE]
+> Depois da senha, o sistema pede um **código de segundo fator**. Ele **não
+> vai para nenhum e-mail real**: o Mailpit é uma caixa de e-mail falsa que
+> só existe no seu computador. Abrir http://localhost:8025 e copiar o código
+> de lá.
 
 ### 7. App do passageiro (opcional)
 
@@ -150,8 +172,11 @@ docker compose stop
 ```
 
 Os dados continuam salvos para a próxima vez (`docker compose up -d` liga de
-novo). **Não usar `docker compose down -v`**: o `-v` apaga o banco, e aí é
-preciso repetir o `./banco-inicializar.sh`.
+novo).
+
+> [!WARNING]
+> **Não usar `docker compose down -v`**: o `-v` apaga o banco, e aí é
+> preciso repetir o `./banco-inicializar.sh`.
 
 ## Estrutura do repositório
 
@@ -171,4 +196,8 @@ Contexto completo do projeto, regras do grupo e decisões: `CLAUDE.md` e
 
 ---
 
-Sistema acadêmico (PIM IV - UNIP). Todos os dados são fictícios.
+> [!IMPORTANT]
+> **Sistema acadêmico (PIM IV - UNIP). Todos os dados são fictícios.**
+> Qualquer semelhança com pessoas, empresas, voos ou aeronaves reais é mera
+> coincidência. As leis e normas citadas (ex: LGPD, resoluções da ANAC,
+> OWASP) são reais, porque são referências do trabalho.
